@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Nextcloud for La Frankendesk: thematiq with the lasuite token set, launchpad,
-# openregister, the Euro-Office connector and OpenID Connect login, installed and seeded at build time so the demo starts in
+# openregister with dossiq and pipelinq, the Euro-Office connector and OpenID Connect login, installed and seeded at build time so the demo starts in
 # seconds. Run snapshot/build.sh first: it installs the demo once from the
 # `apps` stage and writes the result to snapshot/out.
 #
@@ -16,6 +16,8 @@ FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261130055538
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130074353
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
+ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
+ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 ARG EUROOFFICE_VERSION=11.0.6
 ARG USER_OIDC_VERSION=8.13.0
 ARG CALENDAR_VERSION=6.7.0
@@ -28,6 +30,8 @@ RUN set -eux; \
     curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v${EUROOFFICE_VERSION}/eurooffice-v${EUROOFFICE_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
     for app in calendar:${CALENDAR_VERSION} contacts:${CONTACTS_VERSION} deck:${DECK_VERSION} spreed:${SPREED_VERSION}; do \
@@ -36,6 +40,8 @@ RUN set -eux; \
     test -f thematiq/css/tokens/lasuite.css; \
     test -f launchpad/data/demo-seed/frankendesk-boards.json; \
     test -f openregister/appinfo/info.xml; \
+    test -f dossiq/appinfo/info.xml; \
+    test -f pipelinq/appinfo/info.xml; \
     test -f eurooffice/appinfo/info.xml; \
     test -f user_oidc/appinfo/info.xml; \
     test -f spreed/appinfo/info.xml; \
@@ -83,4 +89,4 @@ COPY --chown=www-data:www-data snapshot/out/data/ /usr/src/nextcloud/data/
 COPY --chown=www-data:www-data snapshot/out/.htaccess /usr/src/nextcloud/.htaccess
 RUN rm /usr/src/nextcloud/config/CAN_INSTALL
 
-LABEL org.opencontainers.image.description="La Frankendesk: Nextcloud 34 in La Suite's design with thematiq, launchpad, openregister and Euro-Office"
+LABEL org.opencontainers.image.description="La Frankendesk: Nextcloud 34 in La Suite's design with thematiq, launchpad, openregister, dossiq, pipelinq and Euro-Office"

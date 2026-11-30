@@ -19,6 +19,9 @@ occ maintenance:install -n \
 occ app:enable thematiq
 occ app:enable launchpad
 occ app:enable openregister
+# Case handling and customer contact, both on OpenRegister.
+occ app:enable dossiq
+occ app:enable pipelinq
 occ app:enable eurooffice
 occ app:enable user_oidc
 # Calendar, contacts, task boards and Talk, so their launchpad tiles appear.
@@ -44,6 +47,10 @@ occ theming:config name "La Frankendesk"
 
 # Demo users, groups and boards.
 occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --lang=en --password='Frankendesk-demo-2026!'
+
+# Demo cases, tasks, clients and leads.
+occ dossiq:demo:seed
+occ pipelinq:demo:seed
 
 # Values encrypted with the instance secret would be unreadable once the
 # container picks its own secret; the notifications app recreates these.
