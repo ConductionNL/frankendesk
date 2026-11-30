@@ -180,6 +180,13 @@ docker compose down     # throw the demo away
 docker compose up -d    # a clean demo again
 ```
 
+Started with profiles? Give each command the same profiles, or the extra containers keep running:
+
+```bash
+docker compose --profile full down
+docker compose --profile full up -d --wait
+```
+
 The demo lives in the containers, not in volumes. `down` removes all data and the next `up` starts clean. The one exception is Docs: its signing keys sit in the volume `docs-keys`, which `down -v` removes.
 
 ## Run it on a server
