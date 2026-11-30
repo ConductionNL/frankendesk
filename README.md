@@ -4,7 +4,7 @@ La Frankendesk is a demo workspace you run on your own machine. It is one Nextcl
 
 Read the story behind it in the blog post [La Frankendesk](https://www.conduction.nl/academy/blog/la-frankendesk/).
 
-You start it with `git clone` and `docker compose up -d`. Nothing installs at start: the images carry an installed and seeded Nextcloud, so it is ready in seconds. Chat, wiki and projects are extra profiles you switch on when you want them.
+You start it with `git clone` and `docker compose up -d`. Nothing installs at start: the images carry an installed and seeded Nextcloud, so it is ready in seconds. Chat, wiki, projects and docs are extra profiles you switch on when you want them.
 
 ## Why a dashboard inside Nextcloud
 
@@ -33,15 +33,16 @@ We chose a dashboard inside Nextcloud itself. Three reasons:
 
 The `lasuite` token set uses La Suite's colours, type and shapes. It carries no government logos.
 
-Three more parts run when you ask for them, each in its own Compose profile:
+Four more parts run when you ask for them, each in its own Compose profile:
 
 | Part | Profile | What it does | Where it comes from |
 |---|---|---|---|
 | [Element](https://element.io) and [Synapse](https://github.com/element-hq/synapse) | `chat` | Chat over Matrix | openDesk, MijnBureau, La Suite (Tchap) |
 | [XWiki](https://www.xwiki.org) | `wiki` | Knowledge and the handbook | openDesk |
 | [OpenProject](https://www.openproject.org) | `projects` | Projects, tasks and planning | openDesk, MijnBureau |
+| [Docs](https://github.com/suitenumerique/docs) | `docs` | Writing documents together in the browser | La Suite, MijnBureau |
 
-`full` switches all three on.
+`full` switches all four on.
 
 ## Services and ports
 
@@ -54,8 +55,9 @@ Three more parts run when you ask for them, each in its own Compose profile:
 | <http://localhost:8704/xwiki> | XWiki | `wiki` | Keycloak |
 | <http://localhost:8705> | Element | `chat` | Keycloak |
 | <http://localhost:8706> | Synapse, the Matrix homeserver | `chat` | through Element |
+| <http://localhost:8707> | Docs | `docs` | Keycloak |
 
-The Launchpad tiles link to `/openproject/`, `/xwiki/` and `/element/` on Nextcloud's own address. Nextcloud sends those on to the ports above. A tile for a profile you did not start leads to a page that does not load.
+The Launchpad tiles link to `/openproject/`, `/xwiki/`, `/element/` and `/docs/` on Nextcloud's own address. Nextcloud sends those on to the ports above. A tile for a profile you did not start leads to a page that does not load.
 
 ## Requirements
 
@@ -70,8 +72,9 @@ The Launchpad tiles link to `/openproject/`, `/xwiki/` and `/element/` on Nextcl
 | `chat` | 0.6 GB | 0.1 GB | 40 seconds |
 | `projects` | 1.2 GB | 0.6 GB | 9 minutes, most of it loading OpenProject's database |
 | `wiki` | 1.9 GB | 1.6 GB | 11 minutes, including the install and one restart |
+| `docs` | 1.6 GB | 1.1 GB | 34 seconds |
 
-Each line adds to the core. Everything together, `--profile full`, needs about 10.5 GB of disk and 4 to 6 GB of memory. On a quiet machine the starts are faster.
+Each line adds to the core. Everything together, `--profile full`, needs about 12 GB of disk and 5 to 7 GB of memory. On a quiet machine the starts are faster.
 
 ## Start
 
@@ -89,6 +92,7 @@ Add a profile to start more:
 docker compose --profile chat up -d --wait       # Element and Synapse
 docker compose --profile wiki up -d --wait       # XWiki
 docker compose --profile projects up -d --wait   # OpenProject
+docker compose --profile docs up -d --wait       # Docs
 docker compose --profile full up -d --wait       # all of them
 ```
 
@@ -124,6 +128,7 @@ Single sign-on runs through Keycloak:
 | Nextcloud | **Log in with Keycloak**, or user name and password |
 | Element | Element sends you to Keycloak straight away. Your Matrix ID is `@ines:frankendesk.example`. |
 | XWiki | XWiki sends you to Keycloak. Once you are logged in to Nextcloud through Keycloak, XWiki lets you in without asking again. |
+| Docs | Docs sends you to Keycloak. |
 | OpenProject | User name and password only. Single sign-on in OpenProject needs an Enterprise token: its Community edition offers OpenID Connect only with the `sso_auth_providers` feature of a paid plan. So the demo gives OpenProject the same users with the same password. The administrator is `admin`, password `admin`. |
 
 The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs to a production federation. This local demo uses Keycloak alone.
@@ -164,7 +169,7 @@ Copy `.env.example` to `.env` and change what you need. Without `.env` the defau
 
 These settings apply on the first start. If you change them later, start over.
 
-The ports of OpenProject, XWiki, Element and Synapse (8703 to 8706) are fixed. Keycloak's clients and the Matrix configuration in [`matrix/`](matrix/) name them.
+The ports of OpenProject, XWiki, Element, Synapse and Docs (8703 to 8707) are fixed. Keycloak's clients and the Matrix configuration in [`matrix/`](matrix/) name them.
 
 ## Stop and start over
 
@@ -175,7 +180,7 @@ docker compose down     # throw the demo away
 docker compose up -d    # a clean demo again
 ```
 
-The demo lives in the containers, not in volumes. `down` removes all data and the next `up` starts clean.
+The demo lives in the containers, not in volumes. `down` removes all data and the next `up` starts clean. The one exception is Docs: its signing keys sit in the volume `docs-keys`, which `down -v` removes.
 
 ## Run it on a server
 
