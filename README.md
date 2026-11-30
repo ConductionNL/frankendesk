@@ -132,7 +132,7 @@ The users, dashboards and files come from Launchpad's demo seed `frankendesk-boa
 
 The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**. A few texts stay in English: some widget titles, link labels and chart labels.
 
-Inês, Lukas, Aoife and Matteo also handle cases in Dossiq and see the customers in Pipelinq. Her overdue cases show up under **First things today** on her Today board, which also has tiles for both apps. The cases, clients and leads come from the demo data of those two apps. That data is Dutch and describes a Dutch municipality: building permits, complaints, grants, Dutch businesses. The apps themselves follow your language.
+Inês, Lukas, Aoife and Matteo also handle cases in Dossiq and see the customers in Pipelinq. Inês's overdue cases show up under **First things today** on her Today board, which also has tiles for both apps. The cases, clients and leads come from the demo data of those two apps. That data is Dutch and describes a Dutch municipality: building permits, complaints, grants, Dutch businesses. The apps themselves follow your language.
 
 Use this demo only as a demo. The passwords are public.
 
