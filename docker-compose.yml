@@ -162,6 +162,7 @@ services:
     volumes:
       - ./xwiki/configure.sh:/frankendesk/configure.sh:ro
       - ./xwiki/install-oidc.xml:/frankendesk/install-oidc.xml:ro
+      - ./xwiki/pages.tsv:/frankendesk/pages.tsv:ro
     healthcheck:
       test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8080/xwiki/rest/"]
       interval: 30s

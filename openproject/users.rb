@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Gives OpenProject the demo users of the Keycloak realm, with the same login
-# and password, and makes them members of the demo project. OpenProject's
+# and password, and makes them members of the demo projects. OpenProject's
 # Community edition has no single sign-on, so this keeps one set of accounts.
 # Runs with `rails runner users.rb realm.json password`.
 
@@ -12,18 +12,23 @@ realm = JSON.parse(File.read(ARGV.fetch(0)))
 password = ARGV.fetch(1)
 admin = User.find_by!(login: "admin")
 
-project = Project.find_by(identifier: "frankendesk") || Project.create!(
-  name: "La Frankendesk",
-  identifier: "frankendesk",
-  workspace_type: "project",
-  public: true,
-  description: "Work of the digital policy unit."
-)
-project.enabled_module_names = %w[work_package_tracking gantt calendar_view]
-project.save!
-Type.where(name: %w[Task Milestone]).find_each do |type|
-  ProjectType.find_or_create_by!(project:, type:) { |link| link.variant = type.default_variant }
+# The demo project, and the two the Launchpad tiles open a new request in.
+projects = [
+  ["frankendesk", "La Frankendesk", "Work of the digital policy unit."],
+  ["it-support", "IT support", "Ask the workplace team for help."],
+  ["travel-desk", "Travel desk", "Book work trips. Trains come first for trips under six hours."]
+].map do |identifier, name, description|
+  project = Project.find_by(identifier:) || Project.create!(
+    name:, identifier:, description:, workspace_type: "project", public: true
+  )
+  project.enabled_module_names = %w[work_package_tracking gantt calendar_view]
+  project.save!
+  Type.where(name: %w[Task Milestone]).find_each do |type|
+    ProjectType.find_or_create_by!(project:, type:) { |link| link.variant = type.default_variant }
+  end
+  project
 end
+project = projects.first
 role = ProjectRole.find_by!(name: "Member")
 
 realm.fetch("users").each do |person|
@@ -37,7 +42,11 @@ realm.fetch("users").each do |person|
   user.password = password
   user.password_confirmation = password
   user.save!
-  Member.create!(project:, principal: user, roles: [role]) unless Member.exists?(project:, principal: user)
+  projects.each do |each_project|
+    next if Member.exists?(project: each_project, principal: user)
+
+    Member.create!(project: each_project, principal: user, roles: [role])
+  end
 end
 
 [
@@ -51,4 +60,4 @@ end
     project:, subject:, type: Type.find_by!(name: type_name)
   ).on_failure { |result| raise result.errors.full_messages.join(", ") }
 end
-puts "OpenProject: #{realm.fetch('users').size} demo users in project #{project.identifier}"
+puts "OpenProject: #{realm.fetch('users').size} demo users in #{projects.map(&:identifier).join(', ')}"

@@ -5,8 +5,9 @@
 # Runs before the image's own entrypoint. It sets the superadmin password, lets
 # the distribution wizard install the standard flavor without asking, and points
 # the OpenID Connect authenticator at Keycloak. The authenticator is an
-# extension: on the first start a background step installs it once the wiki is
-# up, then stops the container, and Docker starts it again with the extension.
+# extension: on the first start a background step waits for the wiki, creates
+# the pages the Launchpad boards link to, installs the extension and stops the
+# container. Docker starts it again with the extension.
 set -eu
 
 webinf=/usr/local/tomcat/webapps/xwiki/WEB-INF
@@ -45,10 +46,13 @@ else
         until curl -fs -o /dev/null -u "superadmin:${XWIKI_SUPERADMIN_PASSWORD:-admin}" "$rest/wikis/xwiki/spaces/Main/pages/WebHome"; do
             sleep 10
         done
-        curl -fs -o /dev/null -u "superadmin:${XWIKI_SUPERADMIN_PASSWORD:-admin}" -X PUT \
-            --data-urlencode 'title=Handbook' \
-            --data-urlencode 'content=The handbook of the Joint Office for Shared Workplaces. Every colleague can edit it.' \
-            "$rest/wikis/xwiki/spaces/Handbook/pages/WebHome"
+        grep -v '^#' /frankendesk/pages.tsv | while IFS="$(printf '\t')" read -r path title text; do
+            spaces=$(printf '%s' "$path" | sed 's#/#/spaces/#g')
+            curl -fs -o /dev/null -u "superadmin:${XWIKI_SUPERADMIN_PASSWORD:-admin}" -X PUT \
+                --data-urlencode "title=$title" --data-urlencode "content=$text" \
+                "$rest/wikis/xwiki/spaces/$spaces/pages/WebHome" \
+                || echo "Could not create the XWiki page $path" >&2
+        done
         curl -fs -o /dev/null -u "superadmin:${XWIKI_SUPERADMIN_PASSWORD:-admin}" -X PUT \
             -H 'Content-Type: application/xml' --data-binary @/frankendesk/install-oidc.xml \
             "$rest/jobs?jobType=install&async=false"
