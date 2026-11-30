@@ -14,6 +14,7 @@ You start it with `git clone` and `docker compose up -d`. Nothing installs at st
 | [Thematiq](https://github.com/ConductionNL/thematiq) | Draws La Suite's design language over every Nextcloud page, with the `lasuite` token set | Conduction |
 | [Launchpad](https://github.com/ConductionNL/launchpad) | The landing page. Every user lands on their own dashboard. There is no separate portal. | Conduction |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | Registers and objects that carry data and configuration between instances | Conduction |
+| [Keycloak](https://www.keycloak.org) | Holds the demo users. Nextcloud logs in through it with OpenID Connect. | La Suite, MijnBureau |
 | [Euro-Office](https://github.com/Euro-Office) | Opens and edits documents, spreadsheets and presentations from Files in the browser | Nextcloud and IONOS. openDesk and MijnBureau use Collabora Online in this slot. |
 
 The `lasuite` token set uses La Suite's colours, type and shapes. It carries no government logos.
@@ -50,6 +51,10 @@ Every demo user has the password `Frankendesk-demo-2026!`.
 
 The administrator is `admin` with password `admin`.
 
+You can log in two ways. Type the user name and password on the Nextcloud login page, or click **Log in with Keycloak** and sign in there. Both land you in the same account: Keycloak holds the same users, and Nextcloud matches them on the user name.
+
+Keycloak's own administration is at <http://localhost:8702/admin>, user `admin`, password `admin`.
+
 The demo users and dashboards come from Launchpad's demo seed. That seed describes Zuiddrecht, a fictitious Dutch municipality, so some dashboards still mention it.
 
 Use this demo only as a demo. The passwords are public.
@@ -77,6 +82,8 @@ Copy `.env.example` to `.env` and change what you need. Without `.env` the defau
 | `OFFICE_PORT` | `8701` | Port of Euro-Office on your machine |
 | `OFFICE_URL` | `http://localhost:8701/` | Address your browser loads the editor from |
 | `OFFICE_JWT_SECRET` | a demo value | Secret Nextcloud and Euro-Office share. Change it on a server. |
+| `KEYCLOAK_PORT` | `8702` | Port of Keycloak on your machine |
+| `KEYCLOAK_URL` | `http://localhost:8702` | Address your browser reaches Keycloak on |
 
 These settings apply on the first start. If you change them later, start over.
 
@@ -121,6 +128,8 @@ networks:
 
 **A document does not open.** Euro-Office needs up to a minute after the first start. Wait until `docker compose ps` shows `office` as `healthy`. Your browser must reach `OFFICE_URL`.
 
+**Log in with Keycloak fails.** Keycloak needs about a minute after the first start. The Nextcloud client in [`keycloak/frankendesk-realm.json`](keycloak/frankendesk-realm.json) accepts redirects to `http://localhost:8700` only. If you changed `PORT`, change the client's redirect URI in Keycloak too.
+
 **A widget stays empty.** Some dashboard widgets show data from apps that are not in this demo, such as a case system. The weather widget needs internet access.
 
 **Something else.** `docker compose logs nextcloud` shows what Nextcloud did.
@@ -139,6 +148,10 @@ docker build --target db -t ghcr.io/conductionnl/frankendesk-db .
 docker build -t ghcr.io/conductionnl/frankendesk .
 docker compose up -d --pull missing
 ```
+
+## Not included yet
+
+**OpenConext.** The blog puts OpenConext, the federation hub that SURF builds, in front of Keycloak. This demo does not have it yet. Its development setup ([OpenConext-devconf](https://github.com/OpenConext/OpenConext-devconf)) starts about ten containers: HAProxy with its own TLS certificates, MariaDB, MongoDB, EngineBlock, Manage and OIDC-NG. It needs host names under `dev.openconext.local` in your hosts file. It brokers between OpenID Connect and SAML, so Keycloak would sit behind it as a SAML identity provider. That does not run reliably next to the rest of this demo on a laptop, so for now Nextcloud talks to Keycloak directly.
 
 ## Credits
 

@@ -14,4 +14,7 @@ $CONFIG = [
 		'StorageUrl' => 'http://nextcloud/',
 		'jwt_secret' => getenv('OFFICE_JWT_SECRET') ?: 'frankendesk-office-demo-secret-change-me',
 	],
+	'user_oidc' => [
+		'login_label' => 'Log in with {name}',
+	],
 ];
