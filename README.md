@@ -23,7 +23,7 @@ We chose a dashboard inside Nextcloud itself. Three reasons:
 | Part | What it does | Where it comes from |
 |---|---|---|
 | [Nextcloud](https://nextcloud.com) 34 | Files, calendar, contacts and the workspace itself | openDesk, MijnBureau |
-| [Thematiq](https://github.com/ConductionNL/thematiq) | Draws La Suite's design language over every Nextcloud page, with the `lasuite` token set | Conduction |
+| [Thematiq](https://github.com/ConductionNL/thematiq) | Draws La Suite's design language over every Nextcloud page, with the `frankendesk` token set | Conduction |
 | [Launchpad](https://github.com/ConductionNL/launchpad) | The landing page. Every user lands on their own dashboard. There is no separate portal. | Conduction |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | Registers and objects that carry data and configuration between instances | Conduction |
 | [Dossiq](https://github.com/ConductionNL/dossiq) | Case handling: cases, tasks and deadlines, stored in OpenRegister | Conduction |
@@ -31,7 +31,7 @@ We chose a dashboard inside Nextcloud itself. Three reasons:
 | [Keycloak](https://www.keycloak.org) | Holds the demo users. Nextcloud logs in through it with OpenID Connect. | La Suite, MijnBureau |
 | [Euro-Office](https://github.com/Euro-Office) | Opens and edits documents, spreadsheets and presentations from Files in the browser | Nextcloud and IONOS. openDesk and MijnBureau use Collabora Online in this slot. |
 
-The `lasuite` token set uses La Suite's colours, type and shapes. It carries no government logos.
+The `frankendesk` token set uses La Suite's colours, type and shapes, with its own layout and the La Frankendesk logo. It carries no government logos.
 
 Four more parts run when you ask for them, each in its own Compose profile:
 
@@ -229,7 +229,7 @@ networks:
 
 The demo uses two images of its own. `ghcr.io/conductionnl/frankendesk` is the official Nextcloud image with Thematiq, Launchpad and OpenRegister, installed and seeded. `ghcr.io/conductionnl/frankendesk-db` is PostgreSQL with the matching database. Nothing downloads or installs when the containers start.
 
-[`snapshot/build.sh`](snapshot/build.sh) makes that installation. It starts Nextcloud once against an empty database and runs [`snapshot/seed.sh`](snapshot/seed.sh). That script switches the apps on, sets the `lasuite` token set and loads the demo users and dashboards. The result is an SQL dump and the data directory. Both work on any processor, so one snapshot serves amd64 and arm64.
+[`snapshot/build.sh`](snapshot/build.sh) makes that installation. It starts Nextcloud once against an empty database and runs [`snapshot/seed.sh`](snapshot/seed.sh). That script switches the apps on, sets the `frankendesk` token set and loads the demo users and dashboards. The result is an SQL dump and the data directory. Both work on any processor, so one snapshot serves amd64 and arm64.
 
 The app versions are in the [`Dockerfile`](Dockerfile). A change on `main` builds and publishes new images. To build them yourself:
 

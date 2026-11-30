@@ -49,9 +49,9 @@ jobs:
               | grep -Eq '"total":[1-9]'
           curl -fs -u 'ines:Frankendesk-demo-2026!' 'http://localhost:8700/apps/openregister/api/v1/objects/pipelinq/lead?_limit=1' \
               | grep -Eq '"total":[1-9]'
-          occ config:app:get thematiq token_set | grep -x lasuite
+          occ config:app:get thematiq token_set | grep -x frankendesk
           occ user:info ines
-          curl -fs http://localhost:8700/login | grep -q 'lasuite'
+          curl -fs http://localhost:8700/login | grep -q 'frankendesk'
           curl -fs -u 'ines:Frankendesk-demo-2026!' -H 'OCS-APIRequest: true' \
               http://localhost:8700/ocs/v2.php/cloud/user > /dev/null
 
