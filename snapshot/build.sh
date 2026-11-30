@@ -25,6 +25,11 @@ docker cp snapshot/seed.sh "$nc":/seed.sh
 docker start -a "$nc"
 
 docker exec "$pg" psql -q -U nextcloud -d nextcloud -c 'DELETE FROM oc_openregister_tenant_keys'
+# Dossiq registers two API consumers for its development and test clients.
+# Their credentials are encrypted with the instance secret, so they would be
+# unreadable in every container; the demo does not use them.
+docker exec "$pg" psql -q -U nextcloud -d nextcloud -c \
+    "DELETE FROM oc_openregister_consumers WHERE name IN ('procest-admin', 'procest-limited')"
 
 rm -rf "$out"
 mkdir -p "$out"

@@ -26,6 +26,8 @@ We chose a dashboard inside Nextcloud itself. Three reasons:
 | [Thematiq](https://github.com/ConductionNL/thematiq) | Draws La Suite's design language over every Nextcloud page, with the `lasuite` token set | Conduction |
 | [Launchpad](https://github.com/ConductionNL/launchpad) | The landing page. Every user lands on their own dashboard. There is no separate portal. | Conduction |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | Registers and objects that carry data and configuration between instances | Conduction |
+| [Dossiq](https://github.com/ConductionNL/dossiq) | Case handling: cases, tasks and deadlines, stored in OpenRegister | Conduction |
+| [Pipelinq](https://github.com/ConductionNL/pipelinq) | Customer contact: clients, contacts, leads and requests, stored in OpenRegister | Conduction |
 | [Keycloak](https://www.keycloak.org) | Holds the demo users. Nextcloud logs in through it with OpenID Connect. | La Suite, MijnBureau |
 | [Euro-Office](https://github.com/Euro-Office) | Opens and edits documents, spreadsheets and presentations from Files in the browser | Nextcloud and IONOS. openDesk and MijnBureau use Collabora Online in this slot. |
 
@@ -231,11 +233,13 @@ docker compose up -d --pull missing
 
 ## Credits
 
-La Frankendesk adds no applications of its own. It borrows from three public programmes:
+La Frankendesk borrows its components from three public programmes:
 
 - [La Suite numérique](https://lasuite.numerique.gouv.fr/en), by DINUM in France, for the design language.
 - [openDesk](https://www.opendesk.eu/en), by ZenDiS in Germany, for the choice of components.
 - [MijnBureau](https://github.com/MinBZK/mijn-bureau), by the Dutch Ministry of the Interior (BZK), for combining both.
+
+Thematiq, Launchpad, OpenRegister, Dossiq and Pipelinq are Conduction's own Nextcloud apps.
 
 ## License
 
