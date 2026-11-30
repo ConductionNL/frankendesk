@@ -46,6 +46,10 @@ else
             sleep 10
         done
         curl -fs -o /dev/null -u "superadmin:${XWIKI_SUPERADMIN_PASSWORD:-admin}" -X PUT \
+            --data-urlencode 'title=Handbook' \
+            --data-urlencode 'content=The handbook of the Joint Office for Shared Workplaces. Every colleague can edit it.' \
+            "$rest/wikis/xwiki/spaces/Handbook/pages/WebHome"
+        curl -fs -o /dev/null -u "superadmin:${XWIKI_SUPERADMIN_PASSWORD:-admin}" -X PUT \
             -H 'Content-Type: application/xml' --data-binary @/frankendesk/install-oidc.xml \
             "$rest/jobs?jobType=install&async=false"
         touch "$marker"

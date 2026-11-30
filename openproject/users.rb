@@ -19,7 +19,8 @@ project = Project.find_by(identifier: "frankendesk") || Project.create!(
   public: true,
   description: "Work of the digital policy unit."
 )
-project.enabled_module_names = %w[work_package_tracking gantt board_view calendar_view]
+project.enabled_module_names = %w[work_package_tracking gantt calendar_view]
+project.types = Type.where(name: %w[Task Milestone])
 project.save!
 role = ProjectRole.find_by!(name: "Member")
 
@@ -46,6 +47,6 @@ end
 
   WorkPackages::CreateService.new(user: admin).call(
     project:, subject:, type: Type.find_by!(name: type_name)
-  )
+  ).on_failure { |result| raise result.errors.full_messages.join(", ") }
 end
 puts "OpenProject: #{realm.fetch('users').size} demo users in project #{project.identifier}"

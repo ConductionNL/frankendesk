@@ -4,7 +4,19 @@ La Frankendesk is a demo workspace you run on your own machine. It is one Nextcl
 
 Read the story behind it in the blog post [La Frankendesk](https://www.conduction.nl/academy/blog/la-frankendesk/).
 
-You start it with `git clone` and `docker compose up -d`. Nothing installs at start: the images carry an installed and seeded Nextcloud, so it is ready in seconds.
+You start it with `git clone` and `docker compose up -d`. Nothing installs at start: the images carry an installed and seeded Nextcloud, so it is ready in seconds. Chat, wiki and projects are extra profiles you switch on when you want them.
+
+## Why a dashboard inside Nextcloud
+
+This idea is not new. MijnBureau, by the Dutch Ministry of the Interior, puts the parts of openDesk and La Suite together in one workspace. We took our inspiration from it.
+
+openDesk and MijnBureau both put a start page above the separate applications. openDesk has a portal with tiles: a click opens the application in a new tab. MijnBureau goes further with [Bureaublad](https://minbzk.github.io/mijn-bureau-infra/docs/components/bureaublad), a separate application that fetches data from the parts and shows it on one screen.
+
+We chose a dashboard inside Nextcloud itself. Three reasons:
+
+- **Fewer moving parts.** Launchpad is a Nextcloud app. There is no separate portal service with its own database, login and updates.
+- **More functionality.** Files, calendar, contacts and the whole Nextcloud App Store come with it. The dashboard does not have to rebuild them.
+- **Widgets from the apps themselves.** Every Nextcloud app can offer a widget, and Launchpad puts it on the dashboard. A new app brings its own widget. Nobody builds a connection per app.
 
 ## What is in it
 
@@ -19,11 +31,42 @@ You start it with `git clone` and `docker compose up -d`. Nothing installs at st
 
 The `lasuite` token set uses La Suite's colours, type and shapes. It carries no government logos.
 
+Three more parts run when you ask for them, each in its own Compose profile:
+
+| Part | Profile | What it does | Where it comes from |
+|---|---|---|---|
+| [Element](https://element.io) and [Synapse](https://github.com/element-hq/synapse) | `chat` | Chat over Matrix | openDesk, MijnBureau, La Suite (Tchap) |
+| [XWiki](https://www.xwiki.org) | `wiki` | Knowledge and the handbook | openDesk |
+| [OpenProject](https://www.openproject.org) | `projects` | Projects, tasks and planning | openDesk, MijnBureau |
+
+`full` switches all three on.
+
+## Services and ports
+
+| Address | Service | Profile | Login |
+|---|---|---|---|
+| <http://localhost:8700> | Nextcloud with Launchpad | always | Keycloak, or user name and password |
+| <http://localhost:8701> | Euro-Office document server | always | none, Nextcloud opens it |
+| <http://localhost:8702> | Keycloak | always | the demo users live here |
+| <http://localhost:8703> | OpenProject | `projects` | user name and password, see below |
+| <http://localhost:8704/xwiki> | XWiki | `wiki` | Keycloak |
+| <http://localhost:8705> | Element | `chat` | Keycloak |
+| <http://localhost:8706> | Synapse, the Matrix homeserver | `chat` | through Element |
+
+The Launchpad tiles link to `/openproject/`, `/xwiki/` and `/element/` on Nextcloud's own address. Nextcloud sends those on to the ports above. A tile for a profile you did not start leads to a page that does not load.
+
 ## Requirements
 
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2.
-- About 3.5 GB of free memory and 7 GB of disk. Measured: the images take 5.7 GB. The running demo uses about 3.2 GB, of which Euro-Office takes 2.5 GB.
 - A browser on the same machine. The demo runs on `localhost`.
+- Internet on the first start of the `wiki` profile. XWiki downloads its standard flavor and the OpenID Connect extension then.
+- Free memory and disk for the profiles you start. We measured this on a laptop (Intel, 16 threads, Docker Desktop on WSL2), on a fresh start each time:
+
+| Profile | Images on disk | Memory in use | Ready after |
+|---|---|---|---|
+@@MEASURE@@
+
+Each line adds to the core. Everything together, `--profile full`, needs @@FULL@@.
 
 ## Start
 
@@ -34,6 +77,19 @@ docker compose up -d --wait
 ```
 
 `--wait` returns once every container reports `healthy`. Once the images are downloaded, Nextcloud is ready in about 10 seconds. Euro-Office needs longer: about 2.5 minutes on a laptop, so `--wait` returns after that. Then open <http://localhost:8700>.
+
+Add a profile to start more:
+
+```bash
+docker compose --profile chat up -d --wait       # Element and Synapse
+docker compose --profile wiki up -d --wait       # XWiki
+docker compose --profile projects up -d --wait   # OpenProject
+docker compose --profile full up -d --wait       # all of them
+```
+
+Give every later command the same profiles, for example `docker compose --profile full down`.
+
+The first start of XWiki installs the wiki and its login extension and then restarts once. That takes about @@XWIKI@@ minutes, so its `--wait` can time out before it is done. Run `docker compose ps xwiki` until it shows `healthy`.
 
 ## Log in
 
@@ -55,6 +111,17 @@ The administrator is `admin` with password `admin`.
 You can log in two ways. Type the user name and password on the Nextcloud login page, or click **Log in with Keycloak** and sign in there. Both land you in the same account: Keycloak holds the same users, and Nextcloud matches them on the user name.
 
 Keycloak's own administration is at <http://localhost:8702/admin>, user `admin`, password `admin`.
+
+Single sign-on runs through Keycloak:
+
+| Service | How you log in |
+|---|---|
+| Nextcloud | **Log in with Keycloak**, or user name and password |
+| Element | Element sends you to Keycloak straight away. Your Matrix ID is `@ines:frankendesk.example`. |
+| XWiki | XWiki sends you to Keycloak. The superadmin account `superadmin`, password `admin`, works too. |
+| OpenProject | User name and password only. Single sign-on in OpenProject needs an Enterprise token: its Community edition offers OpenID Connect only with the `sso_auth_providers` feature of a paid plan. So the demo gives OpenProject the same users with the same password. The administrator is `admin`, password `admin`. |
+
+The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs to a production federation. This local demo uses Keycloak alone.
 
 The users, dashboards and files come from Launchpad's demo seed `frankendesk-boards`. They work for the Joint Office for Shared Workplaces, which does not exist.
 
@@ -87,6 +154,8 @@ Copy `.env.example` to `.env` and change what you need. Without `.env` the defau
 | `KEYCLOAK_URL` | `http://localhost:8702` | Address your browser reaches Keycloak on |
 
 These settings apply on the first start. If you change them later, start over.
+
+The ports of OpenProject, XWiki, Element and Synapse (8703 to 8706) are fixed. Keycloak's clients and the Matrix configuration in [`matrix/`](matrix/) name them.
 
 ## Stop and start over
 
@@ -150,9 +219,12 @@ docker build -t ghcr.io/conductionnl/frankendesk .
 docker compose up -d --pull missing
 ```
 
-## Not included yet
+## Not included
 
-**OpenConext.** The blog puts OpenConext, the federation hub that SURF builds, in front of Keycloak. This demo does not have it yet. Its development setup ([OpenConext-devconf](https://github.com/OpenConext/OpenConext-devconf)) starts about ten containers: HAProxy with its own TLS certificates, MariaDB, MongoDB, EngineBlock, Manage and OIDC-NG. It needs host names under `dev.openconext.local` in your hosts file. It brokers between OpenID Connect and SAML, so Keycloak would sit behind it as a SAML identity provider. That does not run reliably next to the rest of this demo on a laptop, so for now Nextcloud talks to Keycloak directly.
+- **La Suite Messages.** Its mail stack, at version 0.10.0, needs OpenSearch, Postfix and Celery workers next to the application. That is too much for a laptop demo.
+- **Single sign-on in OpenProject.** It needs an Enterprise token, as above.
+- **A link between Nextcloud and OpenProject.** The `integration_openproject` app can show work packages in Files. It needs OAuth set up in both directions, which this demo does not do yet.
+- **Collabora Online.** openDesk and MijnBureau edit documents with it. This demo uses Euro-Office in that slot.
 
 ## Credits
 
