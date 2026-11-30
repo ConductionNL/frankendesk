@@ -14,10 +14,14 @@ ARG NEXTCLOUD_VERSION=34.0.6-apache
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261130055538
-ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130024747
+ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130074353
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG EUROOFFICE_VERSION=11.0.6
 ARG USER_OIDC_VERSION=8.13.0
+ARG CALENDAR_VERSION=6.7.0
+ARG CONTACTS_VERSION=8.10.0
+ARG DECK_VERSION=1.18.7
+ARG SPREED_VERSION=24.0.8
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
@@ -26,11 +30,15 @@ RUN set -eux; \
     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v${EUROOFFICE_VERSION}/eurooffice-v${EUROOFFICE_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
+    for app in calendar:${CALENDAR_VERSION} contacts:${CONTACTS_VERSION} deck:${DECK_VERSION} spreed:${SPREED_VERSION}; do \
+        curl -fsSL "https://github.com/nextcloud-releases/${app%%:*}/releases/download/v${app#*:}/${app%%:*}-v${app#*:}.tar.gz" | tar -xz; \
+    done; \
     test -f thematiq/css/tokens/lasuite.css; \
-    test -f launchpad/data/demo-seed/zuiddrecht-boards.json; \
+    test -f launchpad/data/demo-seed/frankendesk-boards.json; \
     test -f openregister/appinfo/info.xml; \
     test -f eurooffice/appinfo/info.xml; \
     test -f user_oidc/appinfo/info.xml; \
+    test -f spreed/appinfo/info.xml; \
     chown -R www-data:www-data /usr/src/nextcloud/custom_apps; \
     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess; \
     sed -i 's#/var/www/html#/usr/src/nextcloud#' \

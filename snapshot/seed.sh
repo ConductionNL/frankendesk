@@ -21,6 +21,8 @@ occ app:enable launchpad
 occ app:enable openregister
 occ app:enable eurooffice
 occ app:enable user_oidc
+# Calendar, contacts, task boards and Talk, so their launchpad tiles appear.
+occ app:enable calendar contacts deck spreed
 occ app:disable firstrunwizard
 occ background:cron
 
@@ -41,7 +43,7 @@ occ thematiq:theme:set lasuite --sync-core
 occ theming:config name "La Frankendesk"
 
 # Demo users, groups and boards.
-occ launchpad:demo:load --retire-showcases --lang=en --password='Frankendesk-demo-2026!'
+occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --lang=en --password='Frankendesk-demo-2026!'
 
 # Values encrypted with the instance secret would be unreadable once the
 # container picks its own secret; the notifications app recreates these.
