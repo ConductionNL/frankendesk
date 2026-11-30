@@ -19,12 +19,17 @@ occ maintenance:install -n \
 occ app:enable thematiq
 occ app:enable launchpad
 occ app:enable openregister
+occ app:enable eurooffice
 occ app:disable firstrunwizard
 occ background:cron
 
 occ config:system:set default_language --value=en
 occ config:system:set default_locale --value=en_GB
 occ config:system:set defaultapp --value=launchpad
+
+# The office server and the identity provider run next to Nextcloud, on the
+# demo's own Docker network.
+occ config:system:set allow_local_remote_servers --value=true --type=boolean
 
 # La Suite's design language on every Nextcloud surface, the login page included.
 occ thematiq:theme:set lasuite --sync-core
@@ -37,6 +42,9 @@ occ launchpad:demo:load --retire-showcases --lang=en --password='Frankendesk-dem
 # container picks its own secret; the notifications app recreates these.
 occ config:app:delete notifications webpush_vapid_pubkey
 occ config:app:delete notifications webpush_vapid_privkey
+# OpenRegister's audit chain key is encrypted the same way; build.sh drops the
+# key and this boundary, and OpenRegister starts a new chain on first use.
+occ config:app:delete openregister audit_chain_keyed_from
 
 occ maintenance:update:htaccess
 

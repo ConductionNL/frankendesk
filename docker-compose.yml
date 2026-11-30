@@ -40,8 +40,27 @@ services:
       OVERWRITECLIURL: ${OVERWRITE_CLI_URL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      OFFICE_URL: ${OFFICE_URL:-http://localhost:8701/}
+      OFFICE_JWT_SECRET: ${OFFICE_JWT_SECRET:-frankendesk-office-demo-secret-change-me}
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost/status.php | grep -q '\"installed\":true'"]
       interval: 30s
       start_period: 180s
       start_interval: 1s
+
+  # Euro-Office, the office suite of Nextcloud and IONOS. Documents in Files
+  # open in its editor in the browser.
+  office:
+    image: ghcr.io/euro-office/documentserver:${OFFICE_TAG:-v9.3.8}
+    restart: unless-stopped
+    ports:
+      - "${OFFICE_PORT:-8701}:80"
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${OFFICE_JWT_SECRET:-frankendesk-office-demo-secret-change-me}
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost/healthcheck | grep -q true"]
+      interval: 30s
+      start_period: 180s
+      start_interval: 2s

@@ -24,6 +24,8 @@ nc=$(docker create --network "container:$pg" --entrypoint /seed.sh frankendesk-a
 docker cp snapshot/seed.sh "$nc":/seed.sh
 docker start -a "$nc"
 
+docker exec "$pg" psql -q -U nextcloud -d nextcloud -c 'DELETE FROM oc_openregister_tenant_keys'
+
 rm -rf "$out"
 mkdir -p "$out"
 docker cp "$nc":/usr/src/nextcloud/config/config.php "$out/config.php"
@@ -35,7 +37,7 @@ docker cp "$nc":/usr/src/nextcloud/.htaccess "$out/.htaccess"
     docker exec "$pg" pg_dump -U nextcloud --create nextcloud
 } > "$out/db.sql"
 
-if grep -q 'Encryption\$' "$out/db.sql"; then
+if grep -q -E 'Encryption\$|\|[0-9a-f]{32}\|[0-9a-f]{128}\|[0-9]' "$out/db.sql"; then
     echo "The snapshot holds values encrypted with the instance secret." >&2
     exit 1
 fi
