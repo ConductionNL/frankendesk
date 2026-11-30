@@ -194,6 +194,28 @@
       "attributes": {
         "post.logout.redirect.uris": "http://localhost:8704/*"
       }
+    },
+    {
+      "clientId": "docs",
+      "name": "Docs",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "frankendesk-docs-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:8707",
+      "baseUrl": "http://localhost:8707",
+      "redirectUris": [
+        "http://localhost:8707/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8707"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8707/*"
+      }
     }
   ]
 }

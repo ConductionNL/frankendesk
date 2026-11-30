@@ -44,6 +44,11 @@ jobs:
         run: |
           occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
           occ app:list --enabled | grep -E '^\s+- (thematiq|launchpad|openregister):'
+          occ app:list --enabled | grep -E '^\s+- (dossiq|pipelinq):' | wc -l | grep -qx 2
+          curl -fs -u 'ines:Frankendesk-demo-2026!' 'http://localhost:8700/apps/openregister/api/v1/objects/dossiq/case?_limit=1' \
+              | grep -Eq '"total":[1-9]'
+          curl -fs -u 'ines:Frankendesk-demo-2026!' 'http://localhost:8700/apps/openregister/api/v1/objects/pipelinq/lead?_limit=1' \
+              | grep -Eq '"total":[1-9]'
           occ config:app:get thematiq token_set | grep -x lasuite
           occ user:info ines
           curl -fs http://localhost:8700/login | grep -q 'lasuite'
@@ -67,6 +72,14 @@ jobs:
           if curl -fs http://localhost:8706/_matrix/client/v3/login | grep -q '"m.login.password"'; then exit 1; fi
           curl -fs http://localhost:8705/config.json | grep -q 'frankendesk.example'
           curl -fsI http://localhost:8700/element/ | grep -qi '^location: http://localhost:8705/'
+
+      - name: Docs signs in through Keycloak
+        run: |
+          docker compose --profile docs up -d --wait --wait-timeout 300
+          curl -fs http://localhost:8707/api/v1.0/config/ | grep -q '"COLLABORATION_WS_URL":"ws://localhost:8707/'
+          curl -fs -o /dev/null -w '%{redirect_url}' http://localhost:8707/api/v1.0/authenticate/ \
+              | grep -q '^http://localhost:8702/realms/frankendesk/protocol/openid-connect/auth?.*client_id=docs'
+          curl -fsI http://localhost:8700/docs/ | grep -qi '^location: http://localhost:8707/'
 
       - name: Logs
         if: failure()
