@@ -43,5 +43,10 @@ if [ ! -f data/.first-start-done ]; then
     touch data/.first-start-done
 fi
 
+export OPENPROJECT_URL="${OPENPROJECT_URL:-http://localhost:8703}"
+export XWIKI_URL="${XWIKI_URL:-http://localhost:8704}"
+export ELEMENT_URL="${ELEMENT_URL:-http://localhost:8705}"
+export DOCS_URL="${DOCS_URL:-http://localhost:8707}"
+
 busybox crond -L /dev/stderr
 exec "$@"

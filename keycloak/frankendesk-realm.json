@@ -8,10 +8,10 @@
   "resetPasswordAllowed": false,
   "users": [
     {
-      "username": "pieter",
-      "firstName": "Pieter",
-      "lastName": "Jansen",
-      "email": "pieter@zuiddrecht.example",
+      "username": "ines",
+      "firstName": "Inês",
+      "lastName": "Carvalho",
+      "email": "ines@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -23,10 +23,10 @@
       ]
     },
     {
-      "username": "marieke",
-      "firstName": "Marieke",
-      "lastName": "Jansen",
-      "email": "marieke@zuiddrecht.example",
+      "username": "lukas",
+      "firstName": "Lukas",
+      "lastName": "Novák",
+      "email": "lukas@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -38,10 +38,10 @@
       ]
     },
     {
-      "username": "sanne",
-      "firstName": "Sanne",
-      "lastName": "de Vries",
-      "email": "sanne@zuiddrecht.example",
+      "username": "aoife",
+      "firstName": "Aoife",
+      "lastName": "Byrne",
+      "email": "aoife@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -53,10 +53,10 @@
       ]
     },
     {
-      "username": "thomas",
-      "firstName": "Thomas",
-      "lastName": "Brouwer",
-      "email": "thomas@zuiddrecht.example",
+      "username": "matteo",
+      "firstName": "Matteo",
+      "lastName": "Ferrante",
+      "email": "matteo@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -68,10 +68,10 @@
       ]
     },
     {
-      "username": "yasmina",
-      "firstName": "Yasmina",
-      "lastName": "El Amrani",
-      "email": "yasmina@zuiddrecht.example",
+      "username": "zofia",
+      "firstName": "Zofia",
+      "lastName": "Kowalczyk",
+      "email": "zofia@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -83,10 +83,10 @@
       ]
     },
     {
-      "username": "hanneke",
-      "firstName": "Hanneke",
-      "lastName": "Visser",
-      "email": "hanneke@zuiddrecht.example",
+      "username": "sanna",
+      "firstName": "Sanna",
+      "lastName": "Virtanen",
+      "email": "sanna@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -98,10 +98,10 @@
       ]
     },
     {
-      "username": "communicatie",
-      "firstName": "Team",
-      "lastName": "Communicatie",
-      "email": "communicatie@zuiddrecht.example",
+      "username": "operator",
+      "firstName": "Workplace",
+      "lastName": "administrator",
+      "email": "operator@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -113,40 +113,10 @@
       ]
     },
     {
-      "username": "beheer",
-      "firstName": "Functional",
-      "lastName": "Administrator",
-      "email": "beheer@zuiddrecht.example",
-      "emailVerified": true,
-      "enabled": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "${KEYCLOAK_DEMO_PASSWORD}",
-          "temporary": false
-        }
-      ]
-    },
-    {
-      "username": "nieuw",
-      "firstName": "Noor",
-      "lastName": "Nieuw",
-      "email": "nieuw@zuiddrecht.example",
-      "emailVerified": true,
-      "enabled": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "${KEYCLOAK_DEMO_PASSWORD}",
-          "temporary": false
-        }
-      ]
-    },
-    {
-      "username": "lotte",
-      "firstName": "Lotte",
-      "lastName": "Verhoeven",
-      "email": "lotte@zuiddrecht.example",
+      "username": "newcomer",
+      "firstName": "Elif",
+      "lastName": "Aydın",
+      "email": "newcomer@joint-office.example",
       "emailVerified": true,
       "enabled": true,
       "credentials": [
@@ -179,6 +149,50 @@
       ],
       "attributes": {
         "post.logout.redirect.uris": "http://localhost:8700/*"
+      }
+    },
+    {
+      "clientId": "synapse",
+      "name": "Matrix",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "frankendesk-synapse-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:8706",
+      "baseUrl": "http://localhost:8706",
+      "redirectUris": [
+        "http://localhost:8706/_synapse/client/oidc/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:8706"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8706/*"
+      }
+    },
+    {
+      "clientId": "xwiki",
+      "name": "XWiki",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "frankendesk-xwiki-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:8704",
+      "baseUrl": "http://localhost:8704",
+      "redirectUris": [
+        "http://localhost:8704/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8704"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8704/*"
       }
     }
   ]

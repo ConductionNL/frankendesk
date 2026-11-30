@@ -92,3 +92,34 @@ services:
       interval: 30s
       start_period: 120s
       start_interval: 2s
+
+  # Matrix: Synapse as the homeserver and Element as the chat client, as in
+  # openDesk and MijnBureau. Users log in only through Keycloak.
+  synapse:
+    image: matrixdotorg/synapse:${SYNAPSE_TAG:-v1.166.0}
+    profiles: [chat, full]
+    restart: unless-stopped
+    # Synapse keeps its keys, media and SQLite database in /data, inside the
+    # container like the rest of the demo.
+    entrypoint: ["sh", "-c", "mkdir -p /data && chown 991:991 /data && exec /start.py"]
+    ports:
+      - "${SYNAPSE_PORT:-8706}:8008"
+    environment:
+      SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
+    volumes:
+      - ./matrix/homeserver.yaml:/config/homeserver.yaml:ro
+      - ./matrix/log.config:/config/log.config:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8008/health"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 2s
+
+  element:
+    image: vectorim/element-web:${ELEMENT_TAG:-v1.12.36}
+    profiles: [chat, full]
+    restart: unless-stopped
+    ports:
+      - "${ELEMENT_PORT:-8705}:80"
+    volumes:
+      - ./matrix/element-config.json:/app/config.json:ro
