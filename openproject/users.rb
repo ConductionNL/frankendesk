@@ -20,8 +20,10 @@ project = Project.find_by(identifier: "frankendesk") || Project.create!(
   description: "Work of the digital policy unit."
 )
 project.enabled_module_names = %w[work_package_tracking gantt calendar_view]
-project.types = Type.where(name: %w[Task Milestone])
 project.save!
+Type.where(name: %w[Task Milestone]).find_each do |type|
+  ProjectType.find_or_create_by!(project:, type:) { |link| link.variant = type.default_variant }
+end
 role = ProjectRole.find_by!(name: "Member")
 
 realm.fetch("users").each do |person|

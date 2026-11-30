@@ -60,6 +60,14 @@ jobs:
           curl -fs http://localhost:8700/login | grep -o 'alternativeLogins" value="[^"]*' \
               | cut -d'"' -f3 | base64 -d | grep -q 'Log in with Keycloak'
 
+      - name: Chat signs in through Keycloak only
+        run: |
+          docker compose --profile chat up -d --wait --wait-timeout 300
+          curl -fs http://localhost:8706/_matrix/client/v3/login | grep -q '"m.login.sso"'
+          if curl -fs http://localhost:8706/_matrix/client/v3/login | grep -q '"m.login.password"'; then exit 1; fi
+          curl -fs http://localhost:8705/config.json | grep -q 'frankendesk.example'
+          curl -fsI http://localhost:8700/element/ | grep -qi '^location: http://localhost:8705/'
+
       - name: Logs
         if: failure()
         run: docker compose logs
