@@ -90,7 +90,7 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
       interval: 30s
-      start_period: 120s
+      start_period: 300s
       start_interval: 2s
 
   # Matrix: Synapse as the homeserver and Element as the chat client, as in
