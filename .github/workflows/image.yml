@@ -68,6 +68,14 @@ jobs:
           curl -fs http://localhost:8705/config.json | grep -q 'frankendesk.example'
           curl -fsI http://localhost:8700/element/ | grep -qi '^location: http://localhost:8705/'
 
+      - name: Docs signs in through Keycloak
+        run: |
+          docker compose --profile docs up -d --wait --wait-timeout 300
+          curl -fs http://localhost:8707/api/v1.0/config/ | grep -q '"COLLABORATION_WS_URL":"ws://localhost:8707/'
+          curl -fs -o /dev/null -w '%{redirect_url}' http://localhost:8707/api/v1.0/authenticate/ \
+              | grep -q '^http://localhost:8702/realms/frankendesk/protocol/openid-connect/auth?.*client_id=docs'
+          curl -fsI http://localhost:8700/docs/ | grep -qi '^location: http://localhost:8707/'
+
       - name: Logs
         if: failure()
         run: docker compose logs
