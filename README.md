@@ -60,13 +60,16 @@ The Launchpad tiles link to `/openproject/`, `/xwiki/` and `/element/` on Nextcl
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2.
 - A browser on the same machine. The demo runs on `localhost`.
 - Internet on the first start of the `wiki` profile. XWiki downloads its standard flavor and the OpenID Connect extension then.
-- Free memory and disk for the profiles you start. We measured this on a laptop (Intel, 16 threads, Docker Desktop on WSL2), on a fresh start each time:
+- Free memory and disk for the profiles you start. We measured this on a busy laptop (Docker Desktop on WSL2, 23 GB of memory, other stacks running), starting each profile fresh with `--wait`:
 
 | Profile | Images on disk | Memory in use | Ready after |
 |---|---|---|---|
-@@MEASURE@@
+| core | 6.6 GB | 1.9 GB, of which Euro-Office 1.1 GB and Keycloak 0.6 GB | 4 minutes |
+| `chat` | 0.6 GB | 0.1 GB | 40 seconds |
+| `projects` | 1.2 GB | 0.6 GB | 9 minutes, most of it loading OpenProject's database |
+| `wiki` | 1.9 GB | 1.6 GB | 11 minutes, including the install and one restart |
 
-Each line adds to the core. Everything together, `--profile full`, needs @@FULL@@.
+Each line adds to the core. Everything together, `--profile full`, needs about 10 GB of disk and 4.2 GB of memory. On a quiet machine the starts are faster.
 
 ## Start
 
@@ -76,7 +79,7 @@ cd frankendesk
 docker compose up -d --wait
 ```
 
-`--wait` returns once every container reports `healthy`. Once the images are downloaded, Nextcloud is ready in about 10 seconds. Euro-Office needs longer: about 2.5 minutes on a laptop, so `--wait` returns after that. Then open <http://localhost:8700>.
+`--wait` returns once every container reports `healthy`. Nextcloud is ready first. Keycloak and Euro-Office take longest, so `--wait` returns after them: 4 minutes in our measurement. Then open <http://localhost:8700>.
 
 Add a profile to start more:
 
@@ -89,7 +92,7 @@ docker compose --profile full up -d --wait       # all of them
 
 Give every later command the same profiles, for example `docker compose --profile full down`.
 
-The first start of XWiki installs the wiki and its login extension and then restarts once. That takes about @@XWIKI@@ minutes, so its `--wait` can time out before it is done. Run `docker compose ps xwiki` until it shows `healthy`.
+The first start of XWiki installs the wiki and its login extension and then restarts once. That took 11 minutes in our measurement, so its `--wait` can time out before it is done. Run `docker compose ps xwiki` until it shows `healthy`.
 
 ## Log in
 
@@ -118,7 +121,7 @@ Single sign-on runs through Keycloak:
 |---|---|
 | Nextcloud | **Log in with Keycloak**, or user name and password |
 | Element | Element sends you to Keycloak straight away. Your Matrix ID is `@ines:frankendesk.example`. |
-| XWiki | XWiki sends you to Keycloak. The superadmin account `superadmin`, password `admin`, works too. |
+| XWiki | XWiki sends you to Keycloak. Once you are logged in to Nextcloud through Keycloak, XWiki lets you in without asking again. |
 | OpenProject | User name and password only. Single sign-on in OpenProject needs an Enterprise token: its Community edition offers OpenID Connect only with the `sso_auth_providers` feature of a paid plan. So the demo gives OpenProject the same users with the same password. The administrator is `admin`, password `admin`. |
 
 The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs to a production federation. This local demo uses Keycloak alone.
@@ -196,9 +199,9 @@ networks:
         - subnet: 10.250.79.0/24
 ```
 
-**A document does not open.** Euro-Office needs up to a minute after the first start. Wait until `docker compose ps` shows `office` as `healthy`. Your browser must reach `OFFICE_URL`.
+**A document does not open.** Euro-Office needs a few minutes after the first start. Wait until `docker compose ps` shows `office` as `healthy`. Your browser must reach `OFFICE_URL`.
 
-**Log in with Keycloak fails.** Keycloak needs about a minute after the first start. The Nextcloud client in [`keycloak/frankendesk-realm.json`](keycloak/frankendesk-realm.json) accepts redirects to `http://localhost:8700` only. If you changed `PORT`, change the client's redirect URI in Keycloak too.
+**Log in with Keycloak fails.** Keycloak needs a few minutes after the first start. The Nextcloud client in [`keycloak/frankendesk-realm.json`](keycloak/frankendesk-realm.json) accepts redirects to `http://localhost:8700` only. If you changed `PORT`, change the client's redirect URI in Keycloak too.
 
 **A widget stays empty.** Some dashboard widgets show data from apps that are not in this demo, such as a case system. The weather widget needs internet access.
 
