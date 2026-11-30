@@ -14,13 +14,14 @@ You start it with `git clone` and `docker compose up -d`. Nothing installs at st
 | [Thematiq](https://github.com/ConductionNL/thematiq) | Draws La Suite's design language over every Nextcloud page, with the `lasuite` token set | Conduction |
 | [Launchpad](https://github.com/ConductionNL/launchpad) | The landing page. Every user lands on their own dashboard. There is no separate portal. | Conduction |
 | [OpenRegister](https://github.com/ConductionNL/openregister) | Registers and objects that carry data and configuration between instances | Conduction |
+| [Euro-Office](https://github.com/Euro-Office) | Opens and edits documents, spreadsheets and presentations from Files in the browser | Nextcloud and IONOS. openDesk and MijnBureau use Collabora Online in this slot. |
 
 The `lasuite` token set uses La Suite's colours, type and shapes. It carries no government logos.
 
 ## Requirements
 
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2.
-- About 0.5 GB of free memory and 3 GB of disk. Measured: the images take 2.6 GB, the running demo uses about 200 MB.
+- About 3.5 GB of free memory and 7 GB of disk. Measured: the images take 5.7 GB. The running demo uses about 3.2 GB, of which Euro-Office takes 2.5 GB.
 - A browser on the same machine. The demo runs on `localhost`.
 
 ## Start
@@ -31,7 +32,7 @@ cd frankendesk
 docker compose up -d --wait
 ```
 
-`--wait` returns once every container reports `healthy`. On a laptop that took 7 to 10 seconds once the images were downloaded. Then open <http://localhost:8700>.
+`--wait` returns once every container reports `healthy`. Once the images are downloaded, Nextcloud is ready in about 10 seconds. Euro-Office needs longer: about 2.5 minutes on a laptop, so `--wait` returns after that. Then open <http://localhost:8700>.
 
 ## Log in
 
@@ -61,6 +62,8 @@ docker compose ps
 
 Every container shows `healthy` or `running`. Open <http://localhost:8700>. The login page is violet and white, in La Suite's style. Log in as `pieter` and you land on Launchpad.
 
+Open Files and click a document, for example `Documents/Welcome to Nextcloud Hub.docx` as `admin`. It opens in Euro-Office, inside Nextcloud.
+
 ## Settings
 
 Copy `.env.example` to `.env` and change what you need. Without `.env` the defaults apply.
@@ -71,6 +74,9 @@ Copy `.env.example` to `.env` and change what you need. Without `.env` the defau
 | `ADMIN_PASSWORD` | `admin` | Password of the administrator |
 | `DEMO_PASSWORD` | empty | Another password for the demo users |
 | `FRANKENDESK_TAG` | `latest` | Version of the images |
+| `OFFICE_PORT` | `8701` | Port of Euro-Office on your machine |
+| `OFFICE_URL` | `http://localhost:8701/` | Address your browser loads the editor from |
+| `OFFICE_JWT_SECRET` | a demo value | Secret Nextcloud and Euro-Office share. Change it on a server. |
 
 These settings apply on the first start. If you change them later, start over.
 
@@ -112,6 +118,8 @@ networks:
       config:
         - subnet: 10.250.79.0/24
 ```
+
+**A document does not open.** Euro-Office needs up to a minute after the first start. Wait until `docker compose ps` shows `office` as `healthy`. Your browser must reach `OFFICE_URL`.
 
 **A widget stays empty.** Some dashboard widgets show data from apps that are not in this demo, such as a case system. The weather widget needs internet access.
 

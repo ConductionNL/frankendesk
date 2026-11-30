@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Conduction B.V.
 # SPDX-License-Identifier: EUPL-1.2
 #
-# Nextcloud for La Frankendesk: thematiq with the lasuite token set, launchpad
-# and openregister, installed and seeded at build time so the demo starts in
+# Nextcloud for La Frankendesk: thematiq with the lasuite token set, launchpad,
+# openregister and the Euro-Office connector, installed and seeded at build time so the demo starts in
 # seconds. Run snapshot/build.sh first: it installs the demo once from the
 # `apps` stage and writes the result to snapshot/out.
 #
@@ -16,15 +16,18 @@ FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261130055538
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130024747
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
+ARG EUROOFFICE_VERSION=11.0.6
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
     curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v${EUROOFFICE_VERSION}/eurooffice-v${EUROOFFICE_VERSION}.tar.gz" | tar -xz; \
     test -f thematiq/css/tokens/lasuite.css; \
     test -f launchpad/data/demo-seed/zuiddrecht-boards.json; \
     test -f openregister/appinfo/info.xml; \
+    test -f eurooffice/appinfo/info.xml; \
     chown -R www-data:www-data /usr/src/nextcloud/custom_apps; \
     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess; \
     sed -i 's#/var/www/html#/usr/src/nextcloud#' \
@@ -69,4 +72,4 @@ COPY --chown=www-data:www-data snapshot/out/data/ /usr/src/nextcloud/data/
 COPY --chown=www-data:www-data snapshot/out/.htaccess /usr/src/nextcloud/.htaccess
 RUN rm /usr/src/nextcloud/config/CAN_INSTALL
 
-LABEL org.opencontainers.image.description="La Frankendesk: Nextcloud 34 in La Suite's design with thematiq, launchpad and openregister"
+LABEL org.opencontainers.image.description="La Frankendesk: Nextcloud 34 in La Suite's design with thematiq, launchpad, openregister and Euro-Office"
