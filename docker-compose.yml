@@ -258,13 +258,12 @@ services:
     image: pgsty/silo:${DOCS_S3_TAG:-RELEASE.2026-11-12T00-00-00Z}
     profiles: [docs, full]
     restart: unless-stopped
-    entrypoint: ""
-    command: ["minio", "server", "/data"]
+    command: ["server", "/data"]
     environment:
       MINIO_ROOT_USER: docs
       MINIO_ROOT_PASSWORD: frankendesk-docs-s3
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "silo", "healthcheck", "ready"]
       interval: 30s
       start_period: 60s
       start_interval: 1s
@@ -291,12 +290,14 @@ services:
       DB_PASSWORD: docs
       DB_PORT: "5432"
       REDIS_URL: redis://docs-redis:6379/0
+      DJANGO_CELERY_BROKER_URL: redis://docs-redis:6379/0
       JWT_PRIVATE_KEY_FILE: /keys/private.pem
       YHUB_API_BASE_URL: http://docs-yhub:3002
       Y_PROVIDER_API_BASE_URL: http://docs-y-provider:4444/api/
       Y_PROVIDER_API_KEY: frankendesk-docs-yprovider
       COLLABORATION_SERVER_ORIGIN: ${DOCS_URL:-http://localhost:8707}
       COLLABORATION_BACKEND_BASE_URL: http://docs-frontend:8083
+      COLLABORATION_WS_URL: ${DOCS_WS_URL:-ws://localhost:8707/collaboration/ws/v1/docs}
       AWS_S3_ENDPOINT_URL: http://docs-s3:9000
       AWS_S3_ACCESS_KEY_ID: docs
       AWS_S3_SECRET_ACCESS_KEY: frankendesk-docs-s3
@@ -311,6 +312,8 @@ services:
       OIDC_RP_CLIENT_SECRET: frankendesk-docs-secret
       OIDC_RP_SIGN_ALGO: RS256
       OIDC_RP_SCOPES: openid email profile
+      OIDC_USERINFO_FULLNAME_FIELDS: given_name,family_name
+      OIDC_USERINFO_SHORTNAME_FIELD: given_name
       OIDC_VERIFY_SSL: "false"
       LOGIN_REDIRECT_URL: ${DOCS_URL:-http://localhost:8707}
       LOGIN_REDIRECT_URL_FAILURE: ${DOCS_URL:-http://localhost:8707}
@@ -360,7 +363,7 @@ services:
       COLLABORATION_SERVER_ORIGIN: ${DOCS_URL:-http://localhost:8707}
       Y_PROVIDER_API_KEY: frankendesk-docs-yprovider
       YHUB_JWT_PRIVATE_KEY_FILE: /keys/yhub-private.pem
-    command: ["dist/init-db.js", "--attempts=10"]
+    command: ["node", "dist/init-db.js", "--attempts=10"]
 
   docs-yhub:
     image: lasuite/impress-yhub:${DOCS_TAG:-v6.1.1}

@@ -8,7 +8,7 @@ from impress.settings import Production
 
 
 class Laptop(Production):
-    """Production settings without the https requirements."""
+    """Production settings without the https requirements or a task worker."""
 
     SECURE_PROXY_SSL_HEADER = None
     SECURE_SSL_REDIRECT = False
@@ -18,3 +18,5 @@ class Laptop(Production):
     CSRF_COOKIE_SECURE = False
     SESSION_COOKIE_SECURE = False
     CONVERSION_API_SECURE = False
+    # No Celery worker runs in the demo, so tasks run inside the request.
+    CELERY_TASK_ALWAYS_EAGER = True
