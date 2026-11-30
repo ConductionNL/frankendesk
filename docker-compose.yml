@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# SPDX-License-Identifier: EUPL-1.2
+#
+# La Frankendesk: docker compose up -d, then open http://localhost:8700
+#
+# The Nextcloud images carry the installed demo, so nothing installs at start.
+# The demo lives in the containers: `docker compose down` throws it away and
+# the next `up` starts clean.
+
+name: frankendesk
+
+services:
+  db:
+    image: ghcr.io/conductionnl/frankendesk-db:${FRANKENDESK_TAG:-latest}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "localhost", "-U", "nextcloud", "-d", "nextcloud"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  nextcloud:
+    image: ghcr.io/conductionnl/frankendesk:${FRANKENDESK_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "${PORT:-8700}:80"
+    environment:
+      REDIS_HOST: redis
+      NEXTCLOUD_TRUSTED_DOMAINS: ${TRUSTED_DOMAINS:-localhost 127.0.0.1 nextcloud}
+      OVERWRITEPROTOCOL: ${OVERWRITE_PROTOCOL:-}
+      OVERWRITECLIURL: ${OVERWRITE_CLI_URL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost/status.php | grep -q '\"installed\":true'"]
+      interval: 30s
+      start_period: 180s
+      start_interval: 1s

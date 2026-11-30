@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Nextcloud for La Frankendesk: thematiq with the lasuite token set, launchpad
+# and openregister, installed and seeded at build time so the demo starts in
+# seconds. Run snapshot/build.sh first: it installs the demo once from the
+# `apps` stage and writes the result to snapshot/out.
+#
+#   docker build --target db -t ghcr.io/conductionnl/frankendesk-db .
+#   docker build -t ghcr.io/conductionnl/frankendesk .
+
+ARG NEXTCLOUD_VERSION=34.0.6-apache
+
+FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
+
+ARG THEMATIQ_VERSION=1.2.55-unstable.20261130055538
+ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130024747
+ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
+
+RUN set -eux; \
+    cd /usr/src/nextcloud/custom_apps; \
+    curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
+    test -f thematiq/css/tokens/lasuite.css; \
+    test -f launchpad/data/demo-seed/zuiddrecht-boards.json; \
+    test -f openregister/appinfo/info.xml; \
+    chown -R www-data:www-data /usr/src/nextcloud/custom_apps; \
+    chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess; \
+    sed -i 's#/var/www/html#/usr/src/nextcloud#' \
+        /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data
+
+COPY image/apache.conf /etc/apache2/conf-enabled/frankendesk.conf
+COPY image/frankendesk.config.php /usr/src/nextcloud/config/
+COPY --chmod=0755 image/entrypoint.sh /frankendesk-entrypoint.sh
+
+WORKDIR /usr/src/nextcloud
+ENTRYPOINT ["/frankendesk-entrypoint.sh"]
+CMD ["apache2-foreground"]
+
+LABEL org.opencontainers.image.source="https://github.com/ConductionNL/frankendesk" \
+      org.opencontainers.image.licenses="EUPL-1.2"
+
+# The database with the demo restored into a data directory outside the
+# image's volume, so a new container starts on it at once. Restoring per
+# architecture keeps the data directory native to each platform.
+FROM postgres:16-alpine AS db
+
+ENV PGDATA=/var/lib/postgresql/seed
+
+COPY snapshot/out/db.sql /tmp/db.sql
+RUN set -eux; \
+    install -d -o postgres -g postgres -m 0700 "$PGDATA"; \
+    su-exec postgres initdb --username=nextcloud --auth-local=trust --auth-host=scram-sha-256 >/dev/null; \
+    echo 'host all all all scram-sha-256' >> "$PGDATA/pg_hba.conf"; \
+    su-exec postgres pg_ctl -w -o "-c listen_addresses=''" start; \
+    su-exec postgres psql -q -v ON_ERROR_STOP=1 -U nextcloud -d postgres -f /tmp/db.sql >/dev/null; \
+    su-exec postgres pg_ctl -w -m fast stop; \
+    rm /tmp/db.sql
+
+LABEL org.opencontainers.image.source="https://github.com/ConductionNL/frankendesk" \
+      org.opencontainers.image.description="Database of the La Frankendesk demo, with the demo loaded" \
+      org.opencontainers.image.licenses="EUPL-1.2"
+
+FROM apps AS nextcloud
+
+COPY --chown=www-data:www-data snapshot/out/config.php /usr/src/nextcloud/config/config.php
+COPY --chown=www-data:www-data snapshot/out/data/ /usr/src/nextcloud/data/
+COPY --chown=www-data:www-data snapshot/out/.htaccess /usr/src/nextcloud/.htaccess
+RUN rm /usr/src/nextcloud/config/CAN_INSTALL
+
+LABEL org.opencontainers.image.description="La Frankendesk: Nextcloud 34 in La Suite's design with thematiq, launchpad and openregister"

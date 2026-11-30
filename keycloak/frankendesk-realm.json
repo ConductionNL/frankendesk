@@ -1,0 +1,183 @@
+{
+  "realm": "frankendesk",
+  "displayName": "La Frankendesk",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "accessTokenLifespan": 900,
+  "users": [
+    {
+      "username": "pieter",
+      "firstName": "Pieter",
+      "lastName": "Jansen",
+      "email": "pieter@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "marieke",
+      "firstName": "Marieke",
+      "lastName": "Jansen",
+      "email": "marieke@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sanne",
+      "firstName": "Sanne",
+      "lastName": "de Vries",
+      "email": "sanne@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "thomas",
+      "firstName": "Thomas",
+      "lastName": "Brouwer",
+      "email": "thomas@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "yasmina",
+      "firstName": "Yasmina",
+      "lastName": "El Amrani",
+      "email": "yasmina@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "hanneke",
+      "firstName": "Hanneke",
+      "lastName": "Visser",
+      "email": "hanneke@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "communicatie",
+      "firstName": "Team",
+      "lastName": "Communicatie",
+      "email": "communicatie@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "beheer",
+      "firstName": "Functioneel",
+      "lastName": "beheerder",
+      "email": "beheer@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "nieuw",
+      "firstName": "Noor",
+      "lastName": "Nieuw",
+      "email": "nieuw@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "lotte",
+      "firstName": "Lotte",
+      "lastName": "Verhoeven",
+      "email": "lotte@zuiddrecht.example",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Frankendesk-demo-2026!",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "nextcloud",
+      "name": "Nextcloud",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "frankendesk-nextcloud-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8700/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8700"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8700/*"
+      }
+    }
+  ]
+}

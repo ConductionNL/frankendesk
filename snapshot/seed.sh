@@ -1,0 +1,44 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Installs Nextcloud and loads the La Frankendesk demo, once, for the snapshot.
+# Runs as root in a container of the image's `apps` stage that shares the
+# network namespace of a postgres container, so the database is on localhost.
+set -eu
+
+cd /usr/src/nextcloud
+occ() { setpriv --reuid=www-data --regid=www-data --init-groups php occ "$@"; }
+
+occ maintenance:install -n \
+    --database=pgsql --database-host=localhost --database-name=nextcloud \
+    --database-user=nextcloud --database-pass=frankendesk \
+    --admin-user=admin --admin-pass=admin \
+    --data-dir=/usr/src/nextcloud/data
+
+occ app:enable thematiq
+occ app:enable launchpad
+occ app:enable openregister
+occ app:disable firstrunwizard
+occ background:cron
+
+occ config:system:set default_language --value=en
+occ config:system:set default_locale --value=en_GB
+occ config:system:set defaultapp --value=launchpad
+
+# La Suite's design language on every Nextcloud surface, the login page included.
+occ thematiq:theme:set lasuite --sync-core
+occ theming:config name "La Frankendesk"
+
+# Demo users, groups and boards.
+occ launchpad:demo:load --retire-showcases --lang=en --password='Frankendesk-demo-2026!'
+
+# Values encrypted with the instance secret would be unreadable once the
+# container picks its own secret; the notifications app recreates these.
+occ config:app:delete notifications webpush_vapid_pubkey
+occ config:app:delete notifications webpush_vapid_privkey
+
+occ maintenance:update:htaccess
+
+# The running stack reaches the database by its service name.
+occ config:system:set dbhost --value=db

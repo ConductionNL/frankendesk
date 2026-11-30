@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# SPDX-License-Identifier: EUPL-1.2
+
+name: Image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/conductionnl/frankendesk
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the demo once, natively. The SQL dump and the data directory it
+      # writes are independent of the CPU architecture, so both platforms below
+      # are built from this one snapshot.
+      - name: Snapshot
+        run: snapshot/build.sh
+
+      - name: Build for the smoke test
+        run: |
+          docker build --target db -t "$IMAGE-db:latest" .
+          docker build -t "$IMAGE:latest" .
+
+      - name: Start the demo
+        run: |
+          start=$(date +%s)
+          docker compose up -d --pull missing --wait --wait-timeout 120
+          echo "Healthy after $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Theme, apps and demo seed are in place
+        run: |
+          occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
+          occ app:list --enabled | grep -E '^\s+- (thematiq|launchpad|openregister):'
+          occ config:app:get thematiq token_set | grep -x lasuite
+          occ user:info pieter
+          curl -fs http://localhost:8700/login | grep -q 'lasuite'
+          curl -fs -u 'pieter:Frankendesk-demo-2026!' -H 'OCS-APIRequest: true' \
+              http://localhost:8700/ocs/v2.php/cloud/user > /dev/null
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+
+      - if: github.event_name != 'pull_request'
+        uses: docker/setup-qemu-action@v3
+      - if: github.event_name != 'pull_request'
+        uses: docker/setup-buildx-action@v3
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        if: github.event_name != 'pull_request'
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha,format=short
+      - id: meta-db
+        if: github.event_name != 'pull_request'
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}-db
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      # The arm64 database image restores the dump under QEMU, so its data
+      # directory is written by arm64 PostgreSQL itself.
+      - name: Push the database image
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: db
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-db.outputs.tags }}
+          labels: ${{ steps.meta-db.outputs.labels }}
+
+      - name: Push the Nextcloud image
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: nextcloud
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
