@@ -45,12 +45,23 @@ occ config:app:set user_oidc allow_insecure_http --value=1 --type=boolean --lazy
 occ thematiq:theme:set lasuite --sync-core
 occ theming:config name "La Frankendesk"
 
-# Demo users, groups and boards.
-occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --lang=en --password='Frankendesk-demo-2026!'
+# Demo users, groups and boards, with their texts in English and Dutch.
+occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --password='Frankendesk-demo-2026!'
 
-# Demo cases, tasks, clients and leads.
+# Demo cases, tasks, clients and leads. The digital policy unit handles cases
+# and sees the customers; snapshot/demo.sql hands them the cases.
 occ dossiq:demo:seed
 occ pipelinq:demo:seed
+for user in ines lukas aoife matteo; do
+    occ group:adduser behandelaars "$user"
+    occ group:adduser sales "$user"
+done
+# Pipelinq's first-run wizard asks for a currency and an organisation; the
+# demo answers it.
+occ config:app:set pipelinq currency --value=EUR
+occ config:app:set pipelinq receipt_company_name --value="Joint Office for Shared Workplaces"
+occ config:app:set pipelinq demo_data_decided --value=1
+occ config:app:set pipelinq setup_dismissed_version --value=1
 
 # Values encrypted with the instance secret would be unreadable once the
 # container picks its own secret; the notifications app recreates these.

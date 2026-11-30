@@ -24,6 +24,7 @@ nc=$(docker create --network "container:$pg" --entrypoint /seed.sh frankendesk-a
 docker cp snapshot/seed.sh "$nc":/seed.sh
 docker start -a "$nc"
 
+docker exec -i "$pg" psql -q -v ON_ERROR_STOP=1 -U nextcloud -d nextcloud < snapshot/demo.sql
 docker exec "$pg" psql -q -U nextcloud -d nextcloud -c 'DELETE FROM oc_openregister_tenant_keys'
 # Dossiq registers two API consumers for its development and test clients.
 # Their credentials are encrypted with the instance secret, so they would be
