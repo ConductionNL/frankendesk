@@ -165,7 +165,7 @@ services:
     healthcheck:
       test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8080/xwiki/rest/"]
       interval: 30s
-      start_period: 600s
+      start_period: 1200s
       start_interval: 5s
 
   # OpenProject for projects and planning, as in openDesk and MijnBureau. Its
