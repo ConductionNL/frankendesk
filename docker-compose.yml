@@ -123,3 +123,104 @@ services:
       - "${ELEMENT_PORT:-8705}:80"
     volumes:
       - ./matrix/element-config.json:/app/config.json:ro
+
+  # XWiki for knowledge, as in openDesk. The first start installs the standard
+  # flavor and the OpenID Connect authenticator from extensions.xwiki.org,
+  # which needs internet and takes several minutes, then restarts once.
+  xwiki-db:
+    image: postgres:17-alpine
+    profiles: [wiki, full]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: xwiki
+      POSTGRES_USER: xwiki
+      POSTGRES_PASSWORD: xwiki
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "localhost", "-U", "xwiki", "-d", "xwiki"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
+
+  xwiki:
+    image: xwiki:${XWIKI_TAG:-18.9.0-postgres-tomcat}
+    profiles: [wiki, full]
+    restart: unless-stopped
+    depends_on:
+      xwiki-db:
+        condition: service_healthy
+    entrypoint: ["/frankendesk/configure.sh"]
+    ports:
+      - "${XWIKI_PORT:-8704}:8080"
+    environment:
+      DB_HOST: xwiki-db
+      DB_USER: xwiki
+      DB_PASSWORD: xwiki
+      DB_DATABASE: xwiki
+      CONTEXT_PATH: xwiki
+      XWIKI_SUPERADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      KEYCLOAK_URL: ${KEYCLOAK_URL:-http://localhost:8702}
+    volumes:
+      - ./xwiki/configure.sh:/frankendesk/configure.sh:ro
+      - ./xwiki/install-oidc.xml:/frankendesk/install-oidc.xml:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8080/xwiki/rest/"]
+      interval: 30s
+      start_period: 600s
+      start_interval: 5s
+
+  # OpenProject for projects and planning, as in openDesk and MijnBureau. Its
+  # Community edition has no single sign-on, so the seeder gives it the same
+  # users and password as Keycloak. The first start loads the database, which
+  # takes a few minutes.
+  openproject-db:
+    image: postgres:17-alpine
+    profiles: [projects, full]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: openproject
+      POSTGRES_USER: openproject
+      POSTGRES_PASSWORD: openproject
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "localhost", "-U", "openproject", "-d", "openproject"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
+
+  openproject-seeder:
+    image: openproject/openproject:${OPENPROJECT_TAG:-17.9.8-slim}
+    profiles: [projects, full]
+    depends_on:
+      openproject-db:
+        condition: service_healthy
+    environment: &openproject-env
+      DATABASE_URL: postgres://openproject:openproject@openproject-db/openproject
+      SECRET_KEY_BASE: ${OPENPROJECT_SECRET:-frankendesk-openproject-demo-secret-change-me-on-a-server}
+      OPENPROJECT_HOST__NAME: ${OPENPROJECT_HOST:-localhost:8703}
+      OPENPROJECT_HTTPS: "false"
+      OPENPROJECT_DEFAULT__LANGUAGE: en
+      OPENPROJECT_SEED__ADMIN__USER__PASSWORD: ${ADMIN_PASSWORD:-admin}
+      OPENPROJECT_SEED__ADMIN__USER__PASSWORD__RESET: "false"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Frankendesk-demo-2026!}
+    volumes:
+      - ./keycloak/frankendesk-realm.json:/frankendesk/realm.json:ro
+      - ./openproject/users.rb:/frankendesk/users.rb:ro
+    command: ["bash", "-c", "./docker/prod/seeder && bundle exec rails runner /frankendesk/users.rb /frankendesk/realm.json \"$$DEMO_PASSWORD\""]
+
+  openproject:
+    image: openproject/openproject:${OPENPROJECT_TAG:-17.9.8-slim}
+    profiles: [projects, full]
+    restart: unless-stopped
+    depends_on:
+      openproject-seeder:
+        condition: service_completed_successfully
+    ports:
+      - "${OPENPROJECT_PORT:-8703}:8080"
+    environment:
+      <<: *openproject-env
+      OPENPROJECT_WEB__WORKERS: "0"
+    command: ["./docker/prod/web"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/health_checks/default"]
+      interval: 30s
+      start_period: 300s
+      start_interval: 2s

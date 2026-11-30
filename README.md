@@ -41,13 +41,14 @@ Every demo user has the password `Frankendesk-demo-2026!`.
 
 | User | Who |
 |---|---|
-| `pieter` | Pieter Jansen, a case worker with the most dashboards |
-| `marieke` | Marieke Jansen, team lead, manages the team dashboard |
-| `sanne` | Sanne de Vries, team member |
-| `hanneke` | Hanneke Visser, management |
-| `communicatie` | The communications team, edits the intranet |
-| `beheer` | Functional administrator |
-| `nieuw` | Noor Nieuw, a new colleague without a dashboard yet |
+| `ines` | Inês Carvalho, digital policy unit. She has the most dashboards and lands on Today. |
+| `lukas` | Lukas Novák, team lead of the digital policy unit |
+| `aoife` | Aoife Byrne, digital policy unit |
+| `matteo` | Matteo Ferrante, digital policy unit |
+| `zofia` | Zofia Kowalczyk, sees the management view |
+| `sanna` | Sanna Virtanen, communications, edits the intranet |
+| `operator` | Workplace administrator |
+| `newcomer` | Elif Aydın, a new colleague on her first visit, without a dashboard yet |
 
 The administrator is `admin` with password `admin`.
 
@@ -55,7 +56,7 @@ You can log in two ways. Type the user name and password on the Nextcloud login 
 
 Keycloak's own administration is at <http://localhost:8702/admin>, user `admin`, password `admin`.
 
-The demo users and dashboards come from Launchpad's demo seed. That seed describes Zuiddrecht, a fictitious Dutch municipality, so some dashboards still mention it.
+The users, dashboards and files come from Launchpad's demo seed `frankendesk-boards`. They work for the Joint Office for Shared Workplaces, which does not exist.
 
 Use this demo only as a demo. The passwords are public.
 
@@ -65,7 +66,7 @@ Use this demo only as a demo. The passwords are public.
 docker compose ps
 ```
 
-Every container shows `healthy` or `running`. Open <http://localhost:8700>. The login page is violet and white, in La Suite's style. Log in as `pieter` and you land on Launchpad.
+Every container shows `healthy` or `running`. Open <http://localhost:8700>. The login page is violet and white, in La Suite's style. Log in as `ines` and you land on Launchpad.
 
 Open Files and click a document, for example `Documents/Welcome to Nextcloud Hub.docx` as `admin`. It opens in Euro-Office, inside Nextcloud.
 
