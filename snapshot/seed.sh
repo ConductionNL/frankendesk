@@ -20,6 +20,7 @@ occ app:enable thematiq
 occ app:enable launchpad
 occ app:enable openregister
 occ app:enable eurooffice
+occ app:enable user_oidc
 occ app:disable firstrunwizard
 occ background:cron
 
@@ -30,6 +31,10 @@ occ config:system:set defaultapp --value=launchpad
 # The office server and the identity provider run next to Nextcloud, on the
 # demo's own Docker network.
 occ config:system:set allow_local_remote_servers --value=true --type=boolean
+# The demo runs on plain http on localhost. The Keycloak provider itself is
+# registered on the first start: user_oidc encrypts its client secret with
+# the instance secret.
+occ config:app:set user_oidc allow_insecure_http --value=1 --type=boolean --lazy
 
 # La Suite's design language on every Nextcloud surface, the login page included.
 occ thematiq:theme:set lasuite --sync-core

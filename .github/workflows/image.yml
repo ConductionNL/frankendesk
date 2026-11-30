@@ -37,7 +37,7 @@ jobs:
       - name: Start the demo
         run: |
           start=$(date +%s)
-          docker compose up -d --pull missing --wait --wait-timeout 120
+          docker compose up -d --pull missing --wait --wait-timeout 420
           echo "Healthy after $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Theme, apps and demo seed are in place
@@ -49,6 +49,16 @@ jobs:
           curl -fs http://localhost:8700/login | grep -q 'lasuite'
           curl -fs -u 'pieter:Frankendesk-demo-2026!' -H 'OCS-APIRequest: true' \
               http://localhost:8700/ocs/v2.php/cloud/user > /dev/null
+
+      - name: Office and single sign-on are wired
+        run: |
+          occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
+          occ eurooffice:documentserver --check
+          occ user_oidc:provider | grep -q Keycloak
+          curl -fs http://localhost:8702/realms/frankendesk/.well-known/openid-configuration \
+              | grep -q '"issuer":"http://localhost:8702/realms/frankendesk"'
+          curl -fs http://localhost:8700/login | grep -o 'alternativeLogins" value="[^"]*' \
+              | cut -d'"' -f3 | base64 -d | grep -q 'Log in with Keycloak'
 
       - name: Logs
         if: failure()

@@ -42,6 +42,9 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       OFFICE_URL: ${OFFICE_URL:-http://localhost:8701/}
       OFFICE_JWT_SECRET: ${OFFICE_JWT_SECRET:-frankendesk-office-demo-secret-change-me}
+      OIDC_DISCOVERY_URI: http://keycloak:8080/realms/frankendesk/.well-known/openid-configuration
+      OIDC_CLIENT_ID: nextcloud
+      OIDC_CLIENT_SECRET: frankendesk-nextcloud-secret
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost/status.php | grep -q '\"installed\":true'"]
       interval: 30s
@@ -63,4 +66,29 @@ services:
       test: ["CMD-SHELL", "curl -fs http://localhost/healthcheck | grep -q true"]
       interval: 30s
       start_period: 180s
+      start_interval: 2s
+
+  # Keycloak holds the demo users. Nextcloud and the other apps log in through
+  # it with OpenID Connect. Browsers reach it on localhost, the apps on the
+  # Docker network: the backchannel follows the address a request came in on.
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_TAG:-26.8.2}
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "${KEYCLOAK_PORT:-8702}:8080"
+    environment:
+      KC_HOSTNAME: ${KEYCLOAK_URL:-http://localhost:8702}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      KEYCLOAK_DEMO_PASSWORD: ${DEMO_PASSWORD:-Frankendesk-demo-2026!}
+    volumes:
+      - ./keycloak/frankendesk-realm.json:/opt/keycloak/data/import/frankendesk-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 30s
+      start_period: 120s
       start_interval: 2s
