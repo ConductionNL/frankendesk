@@ -14,7 +14,9 @@ nc=
 cleanup() { docker rm -f $pg $nc >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
-docker build --target apps -t frankendesk-apps .
+# BUILD_FLAGS: the token secret and launchpad pin of the Image workflow, in CI.
+# shellcheck disable=SC2086
+docker build --target apps ${BUILD_FLAGS:-} -t frankendesk-apps .
 
 pg=$(docker run -d -e POSTGRES_DB=nextcloud -e POSTGRES_USER=nextcloud \
     -e POSTGRES_PASSWORD=frankendesk postgres:16-alpine)

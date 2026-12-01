@@ -9,6 +9,8 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      launchpad_ref: {description: 'launchpad commit or branch (empty: the Dockerfile pin)', required: false, default: ''}
 
 permissions:
   contents: read
@@ -16,6 +18,7 @@ permissions:
 
 env:
   IMAGE: ghcr.io/conductionnl/frankendesk
+  LAUNCHPAD_REF: ${{ inputs.launchpad_ref }}
 
 jobs:
   image:
@@ -23,16 +26,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A launchpad branch is resolved to its commit, so the build cache never
+      # serves an older build of it. Empty keeps the Dockerfile's LAUNCHPAD_REF.
+      # The token always goes in: composer reads GitHub through its API.
+      - name: Pins
+        id: pins
+        run: |
+          flags="--secret id=github_token,env=GITHUB_TOKEN"
+          args=
+          if [ -n "$LAUNCHPAD_REF" ]; then
+              commit=$(git ls-remote https://github.com/ConductionNL/launchpad "refs/heads/$LAUNCHPAD_REF" | cut -f1)
+              args="LAUNCHPAD_REF=${commit:-$LAUNCHPAD_REF}"
+              flags="$flags --build-arg $args"
+              echo "Pinned launchpad to $LAUNCHPAD_REF (${commit:-$LAUNCHPAD_REF})" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "BUILD_FLAGS=$flags" >> "$GITHUB_ENV"
+
       # Installs the demo once, natively. The SQL dump and the data directory it
       # writes are independent of the CPU architecture, so both platforms below
       # are built from this one snapshot.
       - name: Snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: snapshot/build.sh
 
       - name: Build for the smoke test
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           docker build --target db -t "$IMAGE-db:latest" .
-          docker build -t "$IMAGE:latest" .
+          # shellcheck disable=SC2086
+          docker build $BUILD_FLAGS -t "$IMAGE:latest" .
 
       - name: Start the demo
         run: |
@@ -138,3 +163,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ steps.pins.outputs.args }}
+          secrets: github_token=${{ secrets.GITHUB_TOKEN }}
