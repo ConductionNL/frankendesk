@@ -23,7 +23,7 @@ ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
 # thematiq development, for the frankendesk Inter text face and widget titles
 # (thematiq#2465, #2473)
 # before thematiq releases it. Empty builds the THEMATIQ_VERSION release again.
-ARG THEMATIQ_REF=8db89bc43aff749eb07a403b17914d5cc00ebf80
+ARG THEMATIQ_REF=ac1a81dc4a5bf5be9f395c2391aa94c5812d6530
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 # launchpad development, for the announcements in the reader's language before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
