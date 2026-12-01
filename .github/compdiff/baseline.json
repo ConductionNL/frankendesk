@@ -5,7 +5,7 @@
    "medium": 14
   },
   "frankendesk-Header": {
-   "high": 17,
+   "high": 16,
    "medium": 1
   },
   "frankendesk-LpToday": {
@@ -13,12 +13,12 @@
    "medium": 3
   },
   "frankendesk-Sidebar": {
-   "high": 24,
+   "high": 16,
    "medium": 0
   },
   "frankendesk-SignIn": {
    "high": 2,
-   "medium": 3
+   "medium": 2
   }
  }
 }
