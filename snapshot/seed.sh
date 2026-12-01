@@ -66,6 +66,9 @@ done
 # Board Header: Ines's top bar pins Today, Files, Dossiq and Calendar beside
 # the apps button (thematiq's per-person pins, the same setting a drag onto the
 # bar saves), and her role reads under her name (the account's role property).
+# The names beside the pinned apps, as the board's links (thematiq's "Show
+# titles in the top bar").
+occ config:app:set thematiq menu.topBarTitles --value=true
 occ user:setting ines thematiq menu.pinned '["launchpad","files","dossiq","calendar"]'
 occ user:profile ines role 'Adviseur gedeelde werkplekken'
 # Pipelinq's first-run wizard asks for a currency and an organisation; the
