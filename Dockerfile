@@ -23,7 +23,7 @@ ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
 # thematiq development, for the frankendesk Inter text face, widget titles, organisation caption, login shield, Today column, list views, person chip and brand bar
 # (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505, #2506, #2508, #2524, #2529, #2532, #2534, #2535, #2536)
 # before thematiq releases it. Empty builds the THEMATIQ_VERSION release again.
-ARG THEMATIQ_REF=704c1e6da46fa364d3278bf9db310f9be2f12545
+ARG THEMATIQ_REF=d17781c57a575f065e80a07d8191c88a90b2e44a
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 # launchpad development, for the announcements in the reader's language and the Today board layout (launchpad#2943, #2945) before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
@@ -46,11 +46,15 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 # One app at a time: webpack builds side by side do not fit a CI runner.
 RUN --mount=type=secret,id=github_token /build-app.sh thematiq "${THEMATIQ_REF:-v$THEMATIQ_VERSION}"
 RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF:-v$LAUNCHPAD_VERSION}"
+ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
+# dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) before dossiq
+# releases it. Empty builds the DOSSIQ_VERSION release again.
+ARG DOSSIQ_REF=8e30d76ff0fea744515a3deba06f37694d4b1f97
+RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
-ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 ARG EUROOFFICE_VERSION=11.0.6
 ARG USER_OIDC_VERSION=8.13.0
@@ -61,11 +65,11 @@ ARG SPREED_VERSION=24.0.8
 
 COPY --from=build /usr/src/nextcloud/custom_apps/thematiq /usr/src/nextcloud/custom_apps/thematiq
 COPY --from=build /usr/src/nextcloud/custom_apps/launchpad /usr/src/nextcloud/custom_apps/launchpad
+COPY --from=build /usr/src/nextcloud/custom_apps/dossiq /usr/src/nextcloud/custom_apps/dossiq
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v${EUROOFFICE_VERSION}/eurooffice-v${EUROOFFICE_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
