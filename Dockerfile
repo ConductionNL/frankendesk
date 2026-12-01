@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Conduction B.V.
 # SPDX-License-Identifier: EUPL-1.2
 #
-# Nextcloud for La Frankendesk: thematiq with the lasuite token set, launchpad,
+# Nextcloud for La Frankendesk: thematiq with the frankendesk token set, launchpad,
 # openregister with dossiq and pipelinq, the Euro-Office connector and OpenID Connect login, installed and seeded at build time so the demo starts in
 # seconds. Run snapshot/build.sh first: it installs the demo once from the
 # `apps` stage and writes the result to snapshot/out.
@@ -13,8 +13,8 @@ ARG NEXTCLOUD_VERSION=34.0.6-apache
 
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
-ARG THEMATIQ_VERSION=1.2.55-unstable.20261130055538
-ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130102838
+ARG THEMATIQ_VERSION=1.2.55-unstable.20261130173503
+ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
@@ -37,7 +37,7 @@ RUN set -eux; \
     for app in calendar:${CALENDAR_VERSION} contacts:${CONTACTS_VERSION} deck:${DECK_VERSION} spreed:${SPREED_VERSION}; do \
         curl -fsSL "https://github.com/nextcloud-releases/${app%%:*}/releases/download/v${app#*:}/${app%%:*}-v${app#*:}.tar.gz" | tar -xz; \
     done; \
-    test -f thematiq/css/tokens/lasuite.css; \
+    test -f thematiq/css/tokens/frankendesk.css; \
     test -f launchpad/data/demo-seed/frankendesk-boards.json; \
     test -f openregister/appinfo/info.xml; \
     test -f dossiq/appinfo/info.xml; \

@@ -41,8 +41,9 @@ occ config:system:set allow_local_remote_servers --value=true --type=boolean
 # the instance secret.
 occ config:app:set user_oidc allow_insecure_http --value=1 --type=boolean --lazy
 
-# La Suite's design language on every Nextcloud surface, the login page included.
-occ thematiq:theme:set lasuite --sync-core
+# La Frankendesk's own layout in La Suite's design language on every Nextcloud
+# surface, the login page included.
+occ thematiq:theme:set frankendesk --sync-core
 occ theming:config name "La Frankendesk"
 
 # Demo users, groups and boards, with their texts in English and Dutch.
