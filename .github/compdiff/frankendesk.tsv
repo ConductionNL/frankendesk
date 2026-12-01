@@ -1,5 +1,5 @@
-frankendesk-Header	/apps/dossiq/cases	--base	http://localhost:8700	--lang	en	--ds	frankendesk	--chrome
-frankendesk-Sidebar	/apps/dossiq/cases	--base	http://localhost:8700	--lang	en	--ds	frankendesk	--chrome	--live-region	#app-navigation-vue
-frankendesk-SignIn	/login	--base	http://localhost:8700	--lang	en	--ds	frankendesk	--login	none
-frankendesk-LpToday	/apps/launchpad/	--base	http://localhost:8700	--lang	en	--ds	frankendesk
-frankendesk-DqCases	/apps/dossiq/cases	--base	http://localhost:8700	--lang	en	--ds	frankendesk
+frankendesk-Header	/apps/dossiq/cases	--base	http://localhost:8700	--lang	nl	--ds	frankendesk	--chrome
+frankendesk-Sidebar	/apps/dossiq/cases	--base	http://localhost:8700	--lang	nl	--ds	frankendesk	--chrome	--live-region	#app-navigation-vue
+frankendesk-SignIn	/login	--base	http://localhost:8700	--lang	nl	--ds	frankendesk	--login	none
+frankendesk-LpToday	/apps/launchpad/	--base	http://localhost:8700	--lang	nl	--ds	frankendesk
+frankendesk-DqCases	/apps/dossiq/cases	--base	http://localhost:8700	--lang	nl	--ds	frankendesk
