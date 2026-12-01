@@ -53,6 +53,12 @@ occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --password=
 # and sees the customers; snapshot/demo.sql hands them the cases.
 occ dossiq:demo:seed
 occ pipelinq:demo:seed
+# Dossiq's navigation as board Sidebar draws it for the digital policy unit:
+# the handler's own entry reads My cases, the case types sit in the main list
+# after the cases, the case objects entry is not part of the story, and the
+# organisations come before the people. Dossiq applies this overlay over its
+# simple structure profile (menu_overlay); every label is one Dossiq translates.
+occ config:app:set dossiq menu_overlay --value='{"menu":[{"id":"WorkGroup","label":"My cases"},{"id":"CaseTypesMenu","section":"main","order":29},{"id":"OrganisationsMenu","order":81},{"id":"Contacts","order":83}],"removals":["CaseObjectsMenu"]}'
 for user in ines lukas aoife matteo; do
     occ group:adduser behandelaars "$user"
     occ group:adduser sales "$user"

@@ -139,7 +139,7 @@ The dashboards speak English and Dutch. Each user sees the language set under **
 
 Dates follow the **Locale** setting, not the language. That covers the date in the greeting and the dates of the news items.
 
-Inês, Lukas, Aoife and Matteo also handle cases in Dossiq and see the customers in Pipelinq. Inês's overdue cases show up under **First things today** on her Today board, which also has tiles for both apps. The cases, clients and leads come from the demo data of those two apps. That data is Dutch and describes a Dutch municipality: building permits, complaints, grants, Dutch businesses. The apps themselves follow your language.
+Inês, Lukas, Aoife and Matteo also handle cases in Dossiq and see the customers in Pipelinq. Inês's overdue cases show up under **First things today** on her Today board, which also has tiles for both apps. The cases, clients and leads come from the demo data of those two apps. That data is Dutch and describes a Dutch municipality: building permits, complaints, grants, Dutch businesses. The apps themselves follow your language. Dossiq's navigation follows board Sidebar through its `menu_overlay` setting (snapshot/seed.sh): My cases for the handler's own work, the case types after the cases, organisations before people, no case objects entry.
 
 Use this demo only as a demo. The passwords are public.
 
