@@ -21,9 +21,9 @@ FROM --platform=$BUILDPLATFORM nextcloud:${NEXTCLOUD_VERSION} AS build
 
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
 # thematiq development, for the frankendesk Inter text face, widget titles, organisation caption, login shield, Today column, list views, person chip and brand bar
-# (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505, #2506, #2508, #2524, #2529, #2532, #2534, #2535, #2536)
+# (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505, #2506, #2508, #2524, #2529, #2532, #2534, #2535, #2536, #2566, #2572)
 # before thematiq releases it. Empty builds the THEMATIQ_VERSION release again.
-ARG THEMATIQ_REF=d17781c57a575f065e80a07d8191c88a90b2e44a
+ARG THEMATIQ_REF=625ea25e8529256a4a66515e67683ea2f4d08823
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 # launchpad development, for the announcements in the reader's language and the Today board layout (launchpad#2943, #2945) before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
