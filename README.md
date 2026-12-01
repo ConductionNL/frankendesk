@@ -244,6 +244,14 @@ docker build -t ghcr.io/conductionnl/frankendesk .
 docker compose up -d --pull missing
 ```
 
+### Measured against the boards
+
+After the smoke test the workflow measures the La Frankendesk boards of the [design-system](https://github.com/ConductionNL/design-system) against the running demo, one component at a time, with `scripts/screens/compdiff`: the top bar, the sidebar, the login page, Inês's Today dashboard and the Dossiq case list. The boards, routes and users are in [`.github/compdiff/frankendesk.tsv`](.github/compdiff/frankendesk.tsv). The run summary counts the flags per board: high (components that differ, are missing or are extra) and medium (buttons, fields and rows). The artifact `compdiff-frankendesk` holds a report and both screenshots per board, and the job log prints each report too.
+
+Once `.github/compdiff/baseline.json` exists, the step fails when a board has more flags than it records. A change made for another house style then cannot make La Frankendesk worse. When a count drops, put the new counts from `counts.json` in the artifact into the baseline in a pull request.
+
+The dark login board is not measured yet: compdiff opens every page in light mode.
+
 ## Not included
 
 - **La Suite Messages.** Its mail stack, at version 0.10.0, needs OpenSearch, Postfix and Celery workers next to the application. That is too much for a laptop demo.
