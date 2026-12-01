@@ -233,7 +233,7 @@ The demo uses two images of its own. `ghcr.io/conductionnl/frankendesk` is the o
 
 [`snapshot/build.sh`](snapshot/build.sh) makes that installation. It starts Nextcloud once against an empty database and runs [`snapshot/seed.sh`](snapshot/seed.sh). That script switches the apps on, sets the `frankendesk` token set and loads the demo users and dashboards. The result is an SQL dump and the data directory. Both work on any processor, so one snapshot serves amd64 and arm64.
 
-The app versions are in the [`Dockerfile`](Dockerfile). By default every app comes from a release. `LAUNCHPAD_REF` builds Launchpad from the source of one commit instead, the same way its release does, so the demo carries a merged change before Launchpad releases it. Launchpad is pinned that way now, for announcements in the reader's language. Empty `LAUNCHPAD_REF` and the demo uses the `LAUNCHPAD_VERSION` release again. To try another commit or branch in CI, run the `Image` workflow by hand and fill in `launchpad_ref`.
+The app versions are in the [`Dockerfile`](Dockerfile). By default every app comes from a release. `LAUNCHPAD_REF` builds Launchpad from the source of one commit instead, the same way its release does, so the demo carries a merged change before Launchpad releases it. Launchpad is pinned that way now, for announcements in the reader's language. Empty `LAUNCHPAD_REF` and the demo uses the `LAUNCHPAD_VERSION` release again. `THEMATIQ_REF` does the same for Thematiq, pinned now for La Frankendesk's text in Inter; empty, the demo uses the `THEMATIQ_VERSION` release. To try another commit or branch in CI, run the `Image` workflow by hand and fill in `launchpad_ref`.
 
 A change on `main` builds and publishes new images. To build them yourself:
 
