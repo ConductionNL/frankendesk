@@ -70,6 +70,12 @@ for user in ines lukas aoife matteo; do
     occ group:adduser behandelaars "$user"
     occ group:adduser sales "$user"
 done
+# Board LpTeamLead: Anneli's "Lead time per case type" card and lead-time figure
+# read Dossiq's /api/doorlooptijd/metrics, a report over every case that Dossiq
+# answers only for its controllers and beheerders groups (403 otherwise). The
+# team lead oversees the whole unit's cases, so she is a controller (the kvk set
+# does the same for Ruud).
+occ group:adduser controllers anneli
 # Board Header: Ines's top bar pins Today, Files, Dossiq and Calendar beside
 # the apps button (thematiq's per-person pins, the same setting a drag onto the
 # bar saves), and her role reads under her name (the account's role property).
