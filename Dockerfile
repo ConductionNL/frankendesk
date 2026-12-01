@@ -49,14 +49,14 @@ RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 # dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) and the organisation onboarding
 # package with its part of the frankendesk example set (dossiq#7708, board DqCase; dossiq#7710 adds the
-# navigation and the My cases view of boards Sidebar and DqCases to it) before dossiq
+# navigation and the My cases view of boards Sidebar and DqCases to it; dossiq#7714 the cases of board DqCases) before dossiq
 # releases them. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=33880d0deee879622cf7e9f092be0b0f62806696
+ARG DOSSIQ_REF=fe2dcb25a0b909e5e8abe2af682d75bb56a2a94e
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
-# openregister main, for the frankendesk example set's cast (openregister#11555) before openregister
+# openregister main, for the frankendesk example set's cast (openregister#11555; #11564 the case handlers of board DqCases) before openregister
 # releases it. Empty builds the OPENREGISTER_VERSION release again.
-ARG OPENREGISTER_REF=7b26fe24ce7f5258694aebd762d2e92a64ae8ba7
+ARG OPENREGISTER_REF=b6c4dd7f78ad4349a1866fe055a65b7c564ba4e7
 RUN --mount=type=secret,id=github_token /build-app.sh openregister "${OPENREGISTER_REF:-v$OPENREGISTER_VERSION}"
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 # pipelinq development, for its part of the frankendesk example set (pipelinq#4510, #4511 and #4513, board PqOrganisation)

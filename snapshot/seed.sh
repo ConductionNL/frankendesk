@@ -69,11 +69,12 @@ occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --password=
 occ dossiq:demo:seed
 occ pipelinq:demo:seed
 # Stadt Freiburg and its onboarding, as boards PqOrganisation and DqCase draw
-# them: the organisation onboarding case type, then the frankendesk example set
+# them: the organisation onboarding and workplace management case types (the
+# cases of board DqCases look theirs up), then the frankendesk example set
 # (OpenRegister's cast, Pipelinq's client, contacts and contact moments,
 # Dossiq's case 2026-0412). Ines comes from the Launchpad seed, so the set
 # adopts her; its dates follow the day the demo is viewed.
-occ dossiq:package:install organisatie-onboarding
+occ dossiq:package:install organisatie-onboarding werkplek-beheer
 export OC_PASS='Frankendesk-demo-2026!'
 occ openregister:example-set:install frankendesk --adopt ines --password-from-env --daily
 unset OC_PASS
