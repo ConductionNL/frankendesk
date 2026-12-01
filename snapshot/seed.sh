@@ -63,6 +63,11 @@ for user in ines lukas aoife matteo; do
     occ group:adduser behandelaars "$user"
     occ group:adduser sales "$user"
 done
+# Board Header: Ines's top bar pins Today, Files, Dossiq and Calendar beside
+# the apps button (thematiq's per-person pins, the same setting a drag onto the
+# bar saves), and her role reads under her name (the account's role property).
+occ user:setting ines thematiq menu.pinned '["launchpad","files","dossiq","calendar"]'
+occ user:profile ines role 'Adviseur gedeelde werkplekken'
 # Pipelinq's first-run wizard asks for a currency and an organisation; the
 # demo answers it.
 occ config:app:set pipelinq currency --value=EUR
