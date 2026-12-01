@@ -60,9 +60,9 @@ ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG OPENREGISTER_REF=b6c4dd7f78ad4349a1866fe055a65b7c564ba4e7
 RUN --mount=type=secret,id=github_token /build-app.sh openregister "${OPENREGISTER_REF:-v$OPENREGISTER_VERSION}"
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
-# pipelinq development, for its part of the frankendesk example set (pipelinq#4510, #4511 and #4513, board PqOrganisation)
+# pipelinq development, for its part of the frankendesk example set (pipelinq#4510, #4511, #4513, #4517 and #4527, board PqOrganisation)
 # before pipelinq releases it. Empty builds the PIPELINQ_VERSION release again.
-ARG PIPELINQ_REF=d3af0cc45269a1161ba986edfddb64589e3aa76f
+ARG PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9
 RUN --mount=type=secret,id=github_token /build-app.sh pipelinq "${PIPELINQ_REF:-v$PIPELINQ_VERSION}"
 
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
