@@ -48,6 +48,10 @@ occ theming:config name "La Frankendesk"
 # The organisation the workplace belongs to: the frankendesk set shows it under
 # the logo in the top bar (board Header), where the name is already the logo.
 occ theming:config slogan "Joint Office for Shared Workplaces"
+# Board AppMenu: the office's own systems under "Systemen van het bureau",
+# each opening in a new tab (thematiq's external apps, the list an
+# administrator keeps in Menu settings). The portals are fictional.
+occ config:app:set thematiq menu.externalApps --value='[{"id":"keycloak","title":"Keycloak","payoff":"accounts en realms","url":"http://localhost:8702/admin/","icon":{"library":"shield"},"order":0},{"id":"personeel","title":"Personeelsportaal","payoff":"verlof en declaraties","url":"https://personeel.frankendesk.example/","icon":{"library":"people"},"order":1},{"id":"uren","title":"Urenregistratie","payoff":"uren per werkplek","url":"https://uren.frankendesk.example/","icon":{"library":"chart"},"order":2},{"id":"status","title":"Statuspagina","payoff":"storing en onderhoud","url":"http://localhost:8700/status.php","icon":{"library":"support"},"order":3}]'
 
 # Demo users, groups and boards, with their texts in English and Dutch.
 occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --password='Frankendesk-demo-2026!'
