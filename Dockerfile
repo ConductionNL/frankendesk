@@ -49,9 +49,10 @@ RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 # dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) and the organisation onboarding
 # package with its part of the frankendesk example set (dossiq#7708, board DqCase; dossiq#7710 adds the
-# navigation and the My cases view of boards Sidebar and DqCases to it; dossiq#7714 the cases of board DqCases) before dossiq
+# navigation and the My cases view of boards Sidebar and DqCases to it; dossiq#7714 the cases of board DqCases; dossiq#7715
+# Stadt Freiburg as requester of its cases, board PqOrganisation) before dossiq
 # releases them. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=fe2dcb25a0b909e5e8abe2af682d75bb56a2a94e
+ARG DOSSIQ_REF=40a7d0e7ee80022e727273ac45eb9debce421fb1
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 # openregister main, for the frankendesk example set's cast (openregister#11555; #11564 the case handlers of board DqCases) before openregister
