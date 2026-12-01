@@ -135,7 +135,13 @@ The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs t
 
 The users, dashboards and files come from Launchpad's demo seed `frankendesk-boards`. They work for the Joint Office for Shared Workplaces, which does not exist.
 
-The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**. A few texts stay in English: some widget titles, link labels and chart labels.
+The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it. A few texts stay in English:
+
+- the announcement banner and the news items;
+- the **Cases and customers** section with its **Cases** and **Customers** widgets;
+- the name of the **Today** dashboard in the list of dashboards. Its heading follows your language.
+
+Dates follow the **Locale** setting, not the language.
 
 Inês, Lukas, Aoife and Matteo also handle cases in Dossiq and see the customers in Pipelinq. Inês's overdue cases show up under **First things today** on her Today board, which also has tiles for both apps. The cases, clients and leads come from the demo data of those two apps. That data is Dutch and describes a Dutch municipality: building permits, complaints, grants, Dutch businesses. The apps themselves follow your language.
 
