@@ -45,6 +45,9 @@ occ config:app:set user_oidc allow_insecure_http --value=1 --type=boolean --lazy
 # surface, the login page included.
 occ thematiq:theme:set frankendesk --sync-core
 occ theming:config name "La Frankendesk"
+# The organisation the workplace belongs to: the frankendesk set shows it under
+# the logo in the top bar (board Header), where the name is already the logo.
+occ theming:config slogan "Joint Office for Shared Workplaces"
 
 # Demo users, groups and boards, with their texts in English and Dutch.
 occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --password='Frankendesk-demo-2026!'

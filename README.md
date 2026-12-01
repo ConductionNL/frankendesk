@@ -135,7 +135,9 @@ The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs t
 
 The users, dashboards and files come from Launchpad's demo seed `frankendesk-boards`. They work for the Joint Office for Shared Workplaces, which does not exist.
 
-The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it, and so do the announcement banner with its acknowledgement prompt and the news items. In Dutch the **Today** dashboard is called **Vandaag** in the list of dashboards too. The category of a news item, such as **Policy**, stays in English.
+The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it, and so do the news items. In Dutch the **Today** dashboard is called **Vandaag** in the list of dashboards too. The category of a news item, such as **Policy**, stays in English.
+
+An admin edits the announcements per language in Launchpad's announcement form: switch to a language, add one or remove one. Where a translation is missing, readers see the text in the primary language.
 
 Dates follow the **Locale** setting, not the language. That covers the date in the greeting and the dates of the news items.
 
@@ -235,7 +237,7 @@ The demo uses two images of its own. `ghcr.io/conductionnl/frankendesk` is the o
 
 The app versions are in the [`Dockerfile`](Dockerfile). By default every app comes from a release. `LAUNCHPAD_REF` builds Launchpad from the source of one commit instead, the same way its release does, so the demo carries a merged change before Launchpad releases it. Launchpad is pinned that way now, for announcements in the reader's language. Empty `LAUNCHPAD_REF` and the demo uses the `LAUNCHPAD_VERSION` release again. To try another commit or branch in CI, run the `Image` workflow by hand and fill in `launchpad_ref`.
 
-A change on `main` builds and publishes new images. To build them yourself:
+The images are built and published by starting the `Image` workflow by hand (Actions, Run workflow). A push or pull request does not start it: GitHub Actions is reserved for the apps' releases right now. To build them yourself:
 
 ```bash
 snapshot/build.sh
@@ -246,7 +248,7 @@ docker compose up -d --pull missing
 
 ### Measured against the boards
 
-After the smoke test the workflow measures the La Frankendesk boards of the [design-system](https://github.com/ConductionNL/design-system) against the running demo, one component at a time, with `scripts/screens/compdiff`: the top bar, the sidebar, the login page, Inês's Today dashboard and the Dossiq case list. The boards, routes and users are in [`.github/compdiff/frankendesk.tsv`](.github/compdiff/frankendesk.tsv). The run summary counts the flags per board: high (components that differ, are missing or are extra) and medium (buttons, fields and rows). The artifact `compdiff-frankendesk` holds a report and both screenshots per board, and the job log prints each report too. compdiff opens the demo in a Dutch browser and the demo users have no language of their own, so the pages render in Dutch. The Dutch boards are measured against them, so components pair on their labels.
+When started by hand, after the smoke test, the workflow measures the La Frankendesk boards of the [design-system](https://github.com/ConductionNL/design-system) against the running demo, one component at a time, with `scripts/screens/compdiff`: the top bar, the sidebar, the login page, Inês's Today dashboard and the Dossiq case list. The boards, routes and users are in [`.github/compdiff/frankendesk.tsv`](.github/compdiff/frankendesk.tsv). The run summary counts the flags per board: high (components that differ, are missing or are extra) and medium (buttons, fields and rows). The artifact `compdiff-frankendesk` holds a report and both screenshots per board, and the job log prints each report too. compdiff opens the demo in a Dutch browser and the demo users have no language of their own, so the pages render in Dutch. The Dutch boards are measured against them, so components pair on their labels.
 
 Once `.github/compdiff/baseline.json` exists, the step fails when a board has more flags than it records. A change made for another house style then cannot make La Frankendesk worse. When a count drops, put the new counts from `counts.json` in the artifact into the baseline in a pull request.
 
