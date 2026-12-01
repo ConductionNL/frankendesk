@@ -48,9 +48,10 @@ RUN --mount=type=secret,id=github_token /build-app.sh thematiq "${THEMATIQ_REF:-
 RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF:-v$LAUNCHPAD_VERSION}"
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 # dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) and the organisation onboarding
-# package with its part of the frankendesk example set (dossiq#7708, board DqCase) before dossiq
+# package with its part of the frankendesk example set (dossiq#7708, board DqCase; dossiq#7710 adds the
+# navigation and the My cases view of boards Sidebar and DqCases to it) before dossiq
 # releases them. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=12b9e225a9927aee6145ad96e8008cf805a7400c
+ARG DOSSIQ_REF=2925f16be739d6e6f54fe2a755d289ac37c0424a
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 # openregister main, for the frankendesk example set's cast (openregister#11555) before openregister
