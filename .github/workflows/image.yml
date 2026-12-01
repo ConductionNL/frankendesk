@@ -117,6 +117,9 @@ jobs:
         env:
           COMPDIFF_USER: ines
           COMPDIFF_PASSWORD: Frankendesk-demo-2026!
+          # Board LpTeamLead greets the team lead (launchpad seed user anneli).
+          COMPDIFF_LEAD_USER: anneli
+          COMPDIFF_LEAD_PASSWORD: Frankendesk-demo-2026!
           COMPDIFF_SKIP_FIRST_RUN: dossiq,pipelinq,launchpad,openregister
         run: |
           # The boards show Ines in Dutch. The demo defaults to English with an
@@ -125,6 +128,8 @@ jobs:
           occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
           occ user:setting ines core lang nl
           occ user:setting ines core locale nl_NL
+          occ user:setting anneli core lang nl
+          occ user:setting anneli core locale nl_NL
           baseline=
           [ -f .github/compdiff/baseline.json ] && baseline=.github/compdiff/baseline.json
           .github/compdiff/run.sh design-system .github/compdiff/frankendesk.tsv compdiff-out $baseline
