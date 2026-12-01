@@ -135,7 +135,7 @@ The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs t
 
 The users, dashboards and files come from Launchpad's demo seed `frankendesk-boards`. They work for the Joint Office for Shared Workplaces, which does not exist.
 
-The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it, and so do the announcement banner with its acknowledgement prompt and the news items. In Dutch the **Today** dashboard is called **Vandaag** in the list of dashboards too. The category of a news item, such as **Policy**, stays in English.
+The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it, and so do the news items. In Dutch the **Today** dashboard is called **Vandaag** in the list of dashboards too. The category of a news item, such as **Policy**, stays in English.
 
 An admin edits the announcements per language in Launchpad's announcement form: switch to a language, add one or remove one. Where a translation is missing, readers see the text in the primary language.
 

@@ -20,14 +20,14 @@ FROM --platform=$BUILDPLATFORM composer:2.11.3 AS composer
 FROM --platform=$BUILDPLATFORM nextcloud:${NEXTCLOUD_VERSION} AS build
 
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
-# thematiq development, for the frankendesk Inter text face and widget titles
-# (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505)
+# thematiq development, for the frankendesk Inter text face, widget titles, organisation caption, login shield, Today column, list views and person chip
+# (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505, #2506, #2508, #2524, #2529, #2532, #2534, #2535)
 # before thematiq releases it. Empty builds the THEMATIQ_VERSION release again.
-ARG THEMATIQ_REF=46d46a5501b29c526993624e0fbf7e7b94159592
+ARG THEMATIQ_REF=8dd6b902b0b19f3cf604a1de133e249a83cf03ae
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
-# launchpad development, for the announcements in the reader's language before
+# launchpad development, for the announcements in the reader's language and the Today board layout (launchpad#2943, #2945) before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
-ARG LAUNCHPAD_REF=7e3aa534dfb124ca97d684b61918d96ade5a0a8d
+ARG LAUNCHPAD_REF=54d854fa7d2a71204b4e5a390661cdecc6fc2500
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
