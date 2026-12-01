@@ -51,7 +51,7 @@ ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 # package with its part of the frankendesk example set (dossiq#7708, board DqCase; dossiq#7710 adds the
 # navigation and the My cases view of boards Sidebar and DqCases to it) before dossiq
 # releases them. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=2925f16be739d6e6f54fe2a755d289ac37c0424a
+ARG DOSSIQ_REF=33880d0deee879622cf7e9f092be0b0f62806696
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 # openregister main, for the frankendesk example set's cast (openregister#11555) before openregister
@@ -61,7 +61,7 @@ RUN --mount=type=secret,id=github_token /build-app.sh openregister "${OPENREGIST
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 # pipelinq development, for its part of the frankendesk example set (pipelinq#4510, #4511 and #4513, board PqOrganisation)
 # before pipelinq releases it. Empty builds the PIPELINQ_VERSION release again.
-ARG PIPELINQ_REF=11b22bb47f6ae5ac76d762d6e6d689d75626f7f4
+ARG PIPELINQ_REF=d3af0cc45269a1161ba986edfddb64589e3aa76f
 RUN --mount=type=secret,id=github_token /build-app.sh pipelinq "${PIPELINQ_REF:-v$PIPELINQ_VERSION}"
 
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
