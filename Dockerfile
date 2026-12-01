@@ -27,7 +27,7 @@ ARG THEMATIQ_REF=46d46a5501b29c526993624e0fbf7e7b94159592
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 # launchpad development, for the announcements in the reader's language before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
-ARG LAUNCHPAD_REF=7e3aa534dfb124ca97d684b61918d96ade5a0a8d
+ARG LAUNCHPAD_REF=d7103ff1d1b1818c76028a5606ac8bce04e9d656
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
