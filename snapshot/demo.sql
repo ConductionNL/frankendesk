@@ -7,8 +7,9 @@
 -- Inês's Today board comes from Launchpad's frankendesk-boards seed, in English
 -- and Dutch.
 
--- Dossiq seeds its cases on admin. Hand the open ones round the unit, so each
--- case handler has cases of their own in My work.
+-- Dossiq seeds its cases on admin. Inês gets the first nine by deadline, as
+-- board DqCases shows her nine open cases; the rest go round Lukas, Aoife and
+-- Matteo, so each case handler has cases of their own in My work.
 DO $$
 DECLARE
     cases text;
@@ -27,7 +28,8 @@ BEGIN
     END IF;
 
     EXECUTE format($sql$
-        UPDATE %1$I c SET assignee = (ARRAY['ines', 'lukas', 'aoife', 'matteo'])[1 + (n.rank %% 4)]
+        UPDATE %1$I c SET assignee = CASE WHEN n.rank < 9 THEN 'ines'
+                                          ELSE (ARRAY['lukas', 'aoife', 'matteo'])[1 + ((n.rank - 9) %% 3)] END
         FROM (SELECT _id, row_number() OVER (ORDER BY deadline NULLS LAST, _id) - 1 AS rank
               FROM %1$I WHERE assignee = 'admin') n
         WHERE c._id = n._id
