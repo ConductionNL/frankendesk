@@ -25,9 +25,9 @@ ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
 # before thematiq releases it. Empty builds the THEMATIQ_VERSION release again.
 ARG THEMATIQ_REF=625ea25e8529256a4a66515e67683ea2f4d08823
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
-# launchpad development, for the announcements in the reader's language and the Today board layout (launchpad#2943, #2945) before
+# launchpad development, for the announcements in the reader's language and the Today board layout and the team lead page (launchpad#2943, #2945, #2980) before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
-ARG LAUNCHPAD_REF=54d854fa7d2a71204b4e5a390661cdecc6fc2500
+ARG LAUNCHPAD_REF=87e421be25b327c7b6d847327a139d60946e802f
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=node /usr/local/bin/node /usr/local/bin/node

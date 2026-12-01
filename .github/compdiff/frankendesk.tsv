@@ -3,3 +3,4 @@ frankendesk-Sidebar	/apps/dossiq/cases	--base	http://localhost:8700	--lang	nl	--
 frankendesk-SignIn	/login	--base	http://localhost:8700	--lang	nl	--ds	frankendesk	--login	none
 frankendesk-LpToday	/apps/launchpad/	--base	http://localhost:8700	--lang	nl	--ds	frankendesk
 frankendesk-DqCases	/apps/dossiq/cases	--base	http://localhost:8700	--lang	nl	--ds	frankendesk
+frankendesk-LpTeamLead	/apps/launchpad/	--base	http://localhost:8700	--lang	nl	--ds	frankendesk	--login	lead
