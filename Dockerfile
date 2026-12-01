@@ -20,10 +20,10 @@ FROM --platform=$BUILDPLATFORM composer:2.11.3 AS composer
 FROM --platform=$BUILDPLATFORM nextcloud:${NEXTCLOUD_VERSION} AS build
 
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
-# thematiq development, for the frankendesk Inter text face and widget titles
-# (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505)
+# thematiq development, for the frankendesk Inter text face, widget titles and organisation caption
+# (thematiq#2465, #2473, #2475, #2479, #2481, #2485, #2502, #2505, #2506, #2508)
 # before thematiq releases it. Empty builds the THEMATIQ_VERSION release again.
-ARG THEMATIQ_REF=46d46a5501b29c526993624e0fbf7e7b94159592
+ARG THEMATIQ_REF=1d69c38822e2e7be74e05835c274228c33e89411
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 # launchpad development, for the announcements in the reader's language before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
