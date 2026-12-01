@@ -4,10 +4,6 @@
 name: Image
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
     inputs:
       launchpad_ref: {description: 'launchpad commit or branch (empty: the Dockerfile pin)', required: false, default: ''}
