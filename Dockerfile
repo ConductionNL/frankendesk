@@ -11,10 +11,38 @@
 
 ARG NEXTCLOUD_VERSION=34.0.6-apache
 
+FROM --platform=$BUILDPLATFORM node:22.23.5-bookworm-slim AS node
+FROM --platform=$BUILDPLATFORM composer:2.11.3 AS composer
+
+# Puts launchpad in place. It is pinned to a release; LAUNCHPAD_REF builds a
+# commit or branch from source instead. What it makes is the same on every
+# CPU, so it runs once, on the platform of the builder.
+FROM --platform=$BUILDPLATFORM nextcloud:${NEXTCLOUD_VERSION} AS build
+
+ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
+# launchpad development, for the announcements in the reader's language before
+# launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
+ARG LAUNCHPAD_REF=812bbd4e05f765e80800ee22de3e9d7bfbc1b4af
+
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --chmod=0755 image/build-app.sh /build-app.sh
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends git unzip patch python3 make g++; \
+    rm -rf /var/lib/apt/lists/*; \
+    ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
+    ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
+    npm install -g npm@11
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF:-v$LAUNCHPAD_VERSION}"
+
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
-ARG THEMATIQ_VERSION=1.2.55-unstable.20261130173503
-ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
+ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
@@ -25,10 +53,11 @@ ARG CONTACTS_VERSION=8.10.0
 ARG DECK_VERSION=1.18.7
 ARG SPREED_VERSION=24.0.8
 
+COPY --from=build /usr/src/nextcloud/custom_apps/launchpad /usr/src/nextcloud/custom_apps/launchpad
+
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
     curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \

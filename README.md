@@ -135,13 +135,12 @@ The blog puts OpenConext, a federation hub, in front of Keycloak. That belongs t
 
 The users, dashboards and files come from Launchpad's demo seed `frankendesk-boards`. They work for the Joint Office for Shared Workplaces, which does not exist.
 
-The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it. A few texts stay in English:
+The dashboards speak English and Dutch. Each user sees the language set under **Personal settings**: dashboard names, widget titles and texts follow it, and so do the announcement banner with its acknowledgement prompt and the news items. In Dutch the **Today** dashboard is called **Vandaag** in the list of dashboards too. A few texts stay in English:
 
-- the announcement banner and the news items;
-- the **Cases and customers** section with its **Cases** and **Customers** widgets;
-- the name of the **Today** dashboard in the list of dashboards. Its heading follows your language.
+- the category of a news item, such as **Policy**;
+- a second **Cases and customers** section with **Cases** and **Customers** tiles, which [`snapshot/demo.sql`](snapshot/demo.sql) adds next to the translated one from Launchpad's seed.
 
-Dates follow the **Locale** setting, not the language.
+Dates follow the **Locale** setting, not the language. That covers the date in the greeting and the dates of the news items.
 
 Inês, Lukas, Aoife and Matteo also handle cases in Dossiq and see the customers in Pipelinq. Inês's overdue cases show up under **First things today** on her Today board, which also has tiles for both apps. The cases, clients and leads come from the demo data of those two apps. That data is Dutch and describes a Dutch municipality: building permits, complaints, grants, Dutch businesses. The apps themselves follow your language.
 
@@ -237,7 +236,9 @@ The demo uses two images of its own. `ghcr.io/conductionnl/frankendesk` is the o
 
 [`snapshot/build.sh`](snapshot/build.sh) makes that installation. It starts Nextcloud once against an empty database and runs [`snapshot/seed.sh`](snapshot/seed.sh). That script switches the apps on, sets the `frankendesk` token set and loads the demo users and dashboards. The result is an SQL dump and the data directory. Both work on any processor, so one snapshot serves amd64 and arm64.
 
-The app versions are in the [`Dockerfile`](Dockerfile). A change on `main` builds and publishes new images. To build them yourself:
+The app versions are in the [`Dockerfile`](Dockerfile). By default every app comes from a release. `LAUNCHPAD_REF` builds Launchpad from the source of one commit instead, the same way its release does, so the demo carries a merged change before Launchpad releases it. Launchpad is pinned that way now, for announcements in the reader's language. Empty `LAUNCHPAD_REF` and the demo uses the `LAUNCHPAD_VERSION` release again. To try another commit or branch in CI, run the `Image` workflow by hand and fill in `launchpad_ref`.
+
+A change on `main` builds and publishes new images. To build them yourself:
 
 ```bash
 snapshot/build.sh
