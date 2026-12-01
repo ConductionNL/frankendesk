@@ -2,15 +2,15 @@
  "boards": {
   "frankendesk-DqCases": {
    "high": 7,
-   "medium": 14
+   "medium": 13
   },
   "frankendesk-Header": {
    "high": 16,
    "medium": 1
   },
   "frankendesk-LpToday": {
-   "high": 16,
-   "medium": 3
+   "high": 12,
+   "medium": 4
   },
   "frankendesk-Sidebar": {
    "high": 16,
