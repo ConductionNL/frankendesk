@@ -1,0 +1,24 @@
+{
+ "boards": {
+  "frankendesk-DqCases": {
+   "high": 8,
+   "medium": 14
+  },
+  "frankendesk-Header": {
+   "high": 1,
+   "medium": 1
+  },
+  "frankendesk-LpToday": {
+   "high": 17,
+   "medium": 3
+  },
+  "frankendesk-Sidebar": {
+   "high": 1,
+   "medium": 0
+  },
+  "frankendesk-SignIn": {
+   "high": 2,
+   "medium": 7
+  }
+ }
+}
