@@ -60,6 +60,15 @@ occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases --password=
 # and sees the customers; snapshot/demo.sql hands them the cases.
 occ dossiq:demo:seed
 occ pipelinq:demo:seed
+# Stadt Freiburg and its onboarding, as boards PqOrganisation and DqCase draw
+# them: the organisation onboarding case type, then the frankendesk example set
+# (OpenRegister's cast, Pipelinq's client, contacts and contact moments,
+# Dossiq's case 2026-0412). Ines comes from the Launchpad seed, so the set
+# adopts her; its dates follow the day the demo is viewed.
+occ dossiq:package:install organisatie-onboarding
+export OC_PASS='Frankendesk-demo-2026!'
+occ openregister:example-set:install frankendesk --adopt ines --password-from-env --daily
+unset OC_PASS
 # Dossiq's navigation as board Sidebar draws it for the digital policy unit:
 # the handler's own entry reads My cases, the case types sit in the main list
 # after the cases, the case objects entry is not part of the story, and the

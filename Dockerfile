@@ -47,15 +47,24 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 RUN --mount=type=secret,id=github_token /build-app.sh thematiq "${THEMATIQ_REF:-v$THEMATIQ_VERSION}"
 RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF:-v$LAUNCHPAD_VERSION}"
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
-# dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) before dossiq
-# releases it. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=8e30d76ff0fea744515a3deba06f37694d4b1f97
+# dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) and the organisation onboarding
+# package with its part of the frankendesk example set (dossiq#7708, board DqCase) before dossiq
+# releases them. Empty builds the DOSSIQ_VERSION release again.
+ARG DOSSIQ_REF=12b9e225a9927aee6145ad96e8008cf805a7400c
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
+ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
+# openregister main, for the frankendesk example set's cast (openregister#11555) before openregister
+# releases it. Empty builds the OPENREGISTER_VERSION release again.
+ARG OPENREGISTER_REF=7b26fe24ce7f5258694aebd762d2e92a64ae8ba7
+RUN --mount=type=secret,id=github_token /build-app.sh openregister "${OPENREGISTER_REF:-v$OPENREGISTER_VERSION}"
+ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
+# pipelinq development, for its part of the frankendesk example set (pipelinq#4510, board PqOrganisation)
+# before pipelinq releases it. Empty builds the PIPELINQ_VERSION release again.
+ARG PIPELINQ_REF=59ba9c9d87bb9ac626b8a3958ed577264ac53122
+RUN --mount=type=secret,id=github_token /build-app.sh pipelinq "${PIPELINQ_REF:-v$PIPELINQ_VERSION}"
 
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
-ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
-ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 ARG EUROOFFICE_VERSION=11.0.6
 ARG USER_OIDC_VERSION=8.13.0
 ARG CALENDAR_VERSION=6.7.0
@@ -66,11 +75,11 @@ ARG SPREED_VERSION=24.0.8
 COPY --from=build /usr/src/nextcloud/custom_apps/thematiq /usr/src/nextcloud/custom_apps/thematiq
 COPY --from=build /usr/src/nextcloud/custom_apps/launchpad /usr/src/nextcloud/custom_apps/launchpad
 COPY --from=build /usr/src/nextcloud/custom_apps/dossiq /usr/src/nextcloud/custom_apps/dossiq
+COPY --from=build /usr/src/nextcloud/custom_apps/openregister /usr/src/nextcloud/custom_apps/openregister
+COPY --from=build /usr/src/nextcloud/custom_apps/pipelinq /usr/src/nextcloud/custom_apps/pipelinq
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
-    curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v${EUROOFFICE_VERSION}/eurooffice-v${EUROOFFICE_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
     for app in calendar:${CALENDAR_VERSION} contacts:${CONTACTS_VERSION} deck:${DECK_VERSION} spreed:${SPREED_VERSION}; do \
@@ -79,6 +88,7 @@ RUN set -eux; \
     test -f thematiq/css/tokens/frankendesk.css; \
     test -f launchpad/data/demo-seed/frankendesk-boards.json; \
     test -f openregister/appinfo/info.xml; \
+    test -f openregister/lib/Settings/example-sets/frankendesk.json; \
     test -f dossiq/appinfo/info.xml; \
     test -f pipelinq/appinfo/info.xml; \
     test -f eurooffice/appinfo/info.xml; \
