@@ -52,7 +52,7 @@ ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 # navigation and the My cases view of boards Sidebar and DqCases to it; dossiq#7714 the cases of board DqCases; dossiq#7715
 # Stadt Freiburg as requester of its cases, board PqOrganisation) before dossiq
 # releases them. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=40a7d0e7ee80022e727273ac45eb9debce421fb1
+ARG DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 # openregister main, for the frankendesk example set's cast (openregister#11555; #11564 the case handlers of board DqCases) before openregister
