@@ -47,15 +47,16 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 RUN --mount=type=secret,id=github_token /build-app.sh thematiq "${THEMATIQ_REF:-v$THEMATIQ_VERSION}"
 RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF:-v$LAUNCHPAD_VERSION}"
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
-# dossiq development, for its menu_overlay setting (dossiq#7681, board Sidebar) before dossiq
+# dossiq development, for its part of the La Frankendesk example set (cases of boards DqCases
+# and DqCase, the menu_overlay of board Sidebar; dossiq#7816 makes it install) before dossiq
 # releases it. Empty builds the DOSSIQ_VERSION release again.
-ARG DOSSIQ_REF=8e30d76ff0fea744515a3deba06f37694d4b1f97
+ARG DOSSIQ_REF=45feb4de9917eea16747d56b58eb12695abb3f56
 RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
 
 FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
-ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
-ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
+ARG OPENREGISTER_VERSION=2.2.0-dev.20261202163552
+ARG PIPELINQ_VERSION=0.5.56-unstable.20261202174501
 ARG EUROOFFICE_VERSION=11.0.6
 ARG USER_OIDC_VERSION=8.13.0
 ARG CALENDAR_VERSION=6.7.0
