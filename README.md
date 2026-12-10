@@ -1,5 +1,8 @@
 # La Frankendesk
 
+> **This repository has been replaced by [ConductionNL/workspace-demo](https://github.com/ConductionNL/workspace-demo).** Start La Frankendesk there with `./demo up frankendesk`, next to the other example organisations. This repository stays for reference only and is no longer updated.
+
+
 La Frankendesk is a demo workspace you run on your own machine. It is one Nextcloud 34 wearing the design language of France's [La Suite numérique](https://lasuite.numerique.gouv.fr/en), with the parts that Germany's [openDesk](https://www.opendesk.eu/en) and the Dutch [MijnBureau](https://github.com/MinBZK/mijn-bureau) share around it.
 
 Read the story behind it in the blog post [La Frankendesk](https://www.conduction.nl/academy/blog/la-frankendesk/).
